@@ -51,7 +51,7 @@ pluginManagement {
 
 ```shell
 git config --global credential.helper store
-echo "https://아이디:토큰@git.kbankwithu.com" > ~/.git-credentials
+echo "https://아이디:토큰@git.example.com" > ~/.git-credentials
 git config --global --add safe.directory /home/gradle
 git config --global user.name 20160860
 git submodule init

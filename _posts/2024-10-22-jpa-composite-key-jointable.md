@@ -14,18 +14,18 @@ category:
 아래와 같다.
 
 ```yaml
-@Table(name="TB_STK_LI_STCK_DAILY_INFO_M",uniqueConstraints = {@UniqueConstraint(columnNames = {"itms_cd_nbr","base_dttm"})})
-@SequenceGenerator(name="sq_stk_li_stck_daily_info_m_01",sequenceName="sq_stk_li_stck_daily_info_m_01",allocationSize = 20)
+@Table(name="TBL_STOCK_LISTED_STOCK_DAILY_INFO_MST",uniqueConstraints = {@UniqueConstraint(columnNames = {"item_code_no","base_datetime"})})
+@SequenceGenerator(name="seq_stock_listed_stock_daily_info_mst_01",sequenceName="seq_stock_listed_stock_daily_info_mst_01",allocationSize = 20)
 @Getter
 @Setter
 public class ListedStockPrice extends TimeStamp implements Serializable {
     @Id
     @Column(name="dat_id")
-    @GeneratedValue(strategy = GenerationType.SEQUENCE,generator = "sq_stk_li_stck_daily_info_m_01")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE,generator = "seq_stock_listed_stock_daily_info_mst_01")
     private Long dataId; //데이터식별자
-    @Column(name="base_dttm")
+    @Column(name="base_datetime")
     private LocalDate baseDate; //기준일자
-    @Column(name="itms_cd_nbr")
+    @Column(name="item_code_no")
     private String itemCodeNumber; //종목코드번호
 
 ```
@@ -48,7 +48,7 @@ spring batch 에서 JpaItemWriter 사용 시 pk가 auto generated id인데 실�
 @Slf4j
 public class ListedStock extends TimeStamp implements Serializable {
     @Id
-    @Column(name="itms_cd_nbr")//종목코드번호
+    @Column(name="item_code_no")//종목코드번호
     private String itemCodeNumber;
 ```
 
@@ -56,7 +56,7 @@ public class ListedStock extends TimeStamp implements Serializable {
 
 ```java
 @OneToMany(cascade = CascadeType.PERSIST)
-@JoinColumn(name="itms_cd_nbr",referencedColumnName = "itms_cd_nbr"
+@JoinColumn(name="item_code_no",referencedColumnName = "item_code_no"
         ,foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT),insertable = false,updatable = false)
 @JsonIgnore
 private List<ListedStockPrice> prices;
@@ -80,15 +80,15 @@ public List<ListedStockPrice> getPricesBetween(LocalDate from,LocalDate to) {
 ```java
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name="TB_STK_LI_STCK_DAILY_INFO_M")
+@Table(name="TBL_STOCK_LISTED_STOCK_DAILY_INFO_MST")
 @Getter
 @Setter
 @IdClass(ListedStockPriceId.class)
 public class ListedStockPrice extends TimeStamp implements Serializable {
-    @Column(name="base_dttm")
+    @Column(name="base_datetime")
     @Id
     private LocalDate baseDate; //기준일자
-    @Column(name="itms_cd_nbr")
+    @Column(name="item_code_no")
     @Id
     private String itemCodeNumber; //종목코드번호
 ```

@@ -109,7 +109,7 @@ public class ListedStockSubJobApplication implements ApplicationRunner {
 		});
 		ExitStatus exitStatus = jobLauncher.run(aggregateBatchJob, jobParameters).getExitStatus;
 		if(!ExitStatus.COMPLETED.equals(exitStatus)){
-			throw new KbankBatchException("대충 배치 실패 했다는 내용");
+			throw new CommonBatchException("대충 배치 실패 했다는 내용");
 		}
 	}
 }

@@ -9,11 +9,11 @@ category:
   - 기술
 ---
 
-Spring Boot 4.x (Reactor Netty 2.x / Netty 5) 환경에서 `Kbank-Header`로 헤더를 조회했는데 `kbank-header`로 들어온 값을 못 찾는 문제가 생김.
+Spring Boot 4.x (Reactor Netty 2.x / Netty 5) 환경에서 `X-Common-Header`로 헤더를 조회했는데 `x-common-header`로 들어온 값을 못 찾는 문제가 생김.
 
 ```kotlin
-// Kbank-Header 로 저장돼 있으면 찾음, kbank-header 로 저장돼 있으면 못 찾음
-exchange.request.headers.getFirst("Kbank-Header") // → null (HTTP/2 경로)
+// X-Common-Header 로 저장돼 있으면 찾음, x-common-header 로 저장돼 있으면 못 찾음
+exchange.request.headers.getFirst("X-Common-Header") // → null (HTTP/2 경로)
 ```
 
 처음엔 그냥 잘못 짠줄 알았는데 서블릿과 아닌것 부터의 차이부터 시작 ㄷ
@@ -54,8 +54,8 @@ Spring Boot 3.x 기반 WebFlux 프로젝트에서 이 문제가 안 생겼던 �
 ### Netty 4까지의 동작
 
 ```
-HTTP/1.1 수신 → DefaultHttpHeaders (AsciiString case-insensitive 해시) → getFirst("Kbank-Header") ✓
-HTTP/2  수신 → DefaultHttp2Headers (lowercase 강제 저장)              → getFirst("Kbank-Header") ✓ (Netty 4는 여기도 insensitive)
+HTTP/1.1 수신 → DefaultHttpHeaders (AsciiString case-insensitive 해시) → getFirst("X-Common-Header") ✓
+HTTP/2  수신 → DefaultHttp2Headers (lowercase 강제 저장)              → getFirst("X-Common-Header") ✓ (Netty 4는 여기도 insensitive)
 ```
 
 Netty 4의 `DefaultHttp2Headers`는 HTTP/1.1 경로랑 같은 `DefaultHeaders<CharSequence, CharSequence>` 기반을 공유하고, 이름 비교에 `AsciiString.CASE_INSENSITIVE_HASHER`를 썼음.
@@ -87,7 +87,7 @@ exchange.request.headers
   └── HttpHeaders (Spring)
         └── ReactorNettyHeadersAdapter.get(key)
               └── io.netty5.handler.codec.http2.headers.Http2Headers.getAll(key)
-                    └── CASE_SENSITIVE 해시 조회 → "Kbank-Header" ≠ "kbank-header" → null
+                    └── CASE_SENSITIVE 해시 조회 → "X-Common-Header" ≠ "x-common-header" → null
 ```
 
 Spring 자체의 `HttpHeaders(LinkedCaseInsensitiveMap)`를 직접 만들면 당연히 insensitive임. 문제는 **Reactor Netty를 통해 들어온 HTTP/2 요청은 Spring의 `LinkedCaseInsensitiveMap`을 아예 거치지 않는다는 것**. Netty의 native 구조체를 어댑터로만 감싸기 때문에 Netty의 case-sensitive 동작이 그대로 새어나오는 거임.
@@ -100,11 +100,11 @@ Spring 자체의 `HttpHeaders(LinkedCaseInsensitiveMap)`를 직접 만들면 당
 
 | 발신 클라이언트                                        | 프로토콜         | 헤더 이름 도달 형태             |
 | ----------------------------------------------- | ------------ | ----------------------- |
-| IntelliJ HTTP Client                            | HTTP/1.1     | `Kbank-Header` (원본 유지)  |
-| `curl` (기본)                                     | HTTP/1.1     | `Kbank-Header` (원본 유지)  |
-| Java HttpClient (`JdkClientHttpRequestFactory`) | HTTP/2 협상 가능 | `kbank-header` (소문자 변환) |
-| Reactor Netty (`ReactorClientHttpConnector`)    | HTTP/2 협상 가능 | `kbank-header` (소문자 변환) |
-| Kubernetes Ingress (nginx/envoy) 경유             | 프록시 정규화      | `kbank-header` (정규화됨)   |
+| IntelliJ HTTP Client                            | HTTP/1.1     | `X-Common-Header` (원본 유지)  |
+| `curl` (기본)                                     | HTTP/1.1     | `X-Common-Header` (원본 유지)  |
+| Java HttpClient (`JdkClientHttpRequestFactory`) | HTTP/2 협상 가능 | `x-common-header` (소문자 변환) |
+| Reactor Netty (`ReactorClientHttpConnector`)    | HTTP/2 협상 가능 | `x-common-header` (소문자 변환) |
+| Kubernetes Ingress (nginx/envoy) 경유             | 프록시 정규화      | `x-common-header` (정규화됨)   |
 
 RestClient 기본 구현(`SimpleClientHttpRequestFactory`)은 HTTP/1.1이라 케이스가 그대로 보존됨. 근데 다른 서비스가 `JdkClientHttpRequestFactory`나 Reactor Netty 커넥터를 쓰거나, 중간에 nginx/envoy 같은 프록시가 끼어 있으면 소문자로 바뀜.
 
@@ -121,7 +121,7 @@ val factory = SimpleClientHttpRequestFactory().apply { ... }
 RestClient.builder().requestFactory(factory).build()
 ```
 
-`SimpleClientHttpRequestFactory` = `java.net.HttpURLConnection` = **HTTP/1.1 only**. HTTP/2를 아예 지원 안 하고 헤더 케이스를 그대로 보존해서 전송함. 즉 RestClient가 `Kbank-Header`를 설정하면 서버에도 `Kbank-Header`로 도달함.
+`SimpleClientHttpRequestFactory` = `java.net.HttpURLConnection` = **HTTP/1.1 only**. HTTP/2를 아예 지원 안 하고 헤더 케이스를 그대로 보존해서 전송함. 즉 RestClient가 `X-Common-Header`를 설정하면 서버에도 `X-Common-Header`로 도달함.
 
 ### WebClient가 괜찮았던 이유 — 사실 클라이언트 문제가 아니었음
 
@@ -129,17 +129,17 @@ WebClient(`ReactorClientHttpConnector`)도 기본 HTTP/1.1에서는 케이스를
 
 그러니까 **WebClient → RestClient 전환이 케이스 문제의 직접 원인은 아니었던 것.**
 
-진짜 원인은 **서버 쪽 Netty 5**였다. Netty 5가 HTTP/1.1 헤더도 수신 시 소문자로 정규화해서 저장하는 쪽으로 바뀌었고, 이 때문에 클라이언트가 어떤 케이스로 보내든 서버에서는 `kbank-header`로 저장돼버림.
+진짜 원인은 **서버 쪽 Netty 5**였다. Netty 5가 HTTP/1.1 헤더도 수신 시 소문자로 정규화해서 저장하는 쪽으로 바뀌었고, 이 때문에 클라이언트가 어떤 케이스로 보내든 서버에서는 `x-common-header`로 저장돼버림.
 
 ```
-클라이언트 (WebClient/RestClient)  →  Kbank-Header 전송 (HTTP/1.1)
+클라이언트 (WebClient/RestClient)  →  X-Common-Header 전송 (HTTP/1.1)
                                          ↓
-                              Netty 5 수신 — kbank-header 로 정규화 저장
+                              Netty 5 수신 — x-common-header 로 정규화 저장
                                          ↓
-              headers["Kbank-Header"]  →  case-sensitive 조회  →  null
+              headers["X-Common-Header"]  →  case-sensitive 조회  →  null
 ```
 
-WebClient가 "괜찮았던" 것처럼 보였다면, 그건 당시 `KbankContextFilter` 자체가 없었거나 다른 경로로 컨텍스트를 처리했기 때문이지, WebClient라서 면제된 게 아니었음.
+WebClient가 "괜찮았던" 것처럼 보였다면, 그건 당시 `CommonContextFilter` 자체가 없었거나 다른 경로로 컨텍스트를 처리했기 때문이지, WebClient라서 면제된 게 아니었음.
 
 ---
 
@@ -153,14 +153,14 @@ Java Servlet 스펙(JSR-340, `javax.servlet.http.HttpServletRequest`)은 명시�
 
 > "The header name must be case-insensitive." — Servlet 4.0 Specification §15.1.7
 
-Tomcat은 Servlet 컨테이너라서 이 스펙을 **반드시** 구현해야 함. 내부적으로 `org.apache.tomcat.util.http.MimeHeaders`를 쓰는데, 이 클래스는 헤더 이름을 ASCII 소문자로 정규화해서 저장하고 조회할 때도 소문자 변환 후 비교함. 즉 `getHeader("Kbank-Header")`랑 `getHeader("kbank-header")`는 항상 같은 결과를 반환함.
+Tomcat은 Servlet 컨테이너라서 이 스펙을 **반드시** 구현해야 함. 내부적으로 `org.apache.tomcat.util.http.MimeHeaders`를 쓰는데, 이 클래스는 헤더 이름을 ASCII 소문자로 정규화해서 저장하고 조회할 때도 소문자 변환 후 비교함. 즉 `getHeader("X-Common-Header")`랑 `getHeader("x-common-header")`는 항상 같은 결과를 반환함.
 
 ### Tomcat vs Netty 5 비교
 
 | 구분                         | Tomcat (Servlet)      | Reactor Netty 5 (WebFlux)      |
 | -------------------------- | --------------------- | ------------------------------ |
 | 헤더 저장 방식                   | 소문자 정규화 후 저장          | HTTP/1.1: 원본 케이스, HTTP/2: 소문자  |
-| `getFirst("Kbank-Header")` | 항상 찾음 (Servlet 스펙 보장) | 저장된 케이스와 일치해야 찾음               |
+| `getFirst("X-Common-Header")` | 항상 찾음 (Servlet 스펙 보장) | 저장된 케이스와 일치해야 찾음               |
 | 근거                         | Java Servlet 스펙 강제    | HTTP/2 스펙 최적화 (Servlet 스펙 비적용) |
 
 ### 그럼 왜 Netty는 Servlet 스펙이랑 다르냐
@@ -194,7 +194,7 @@ Netty 5가 case-insensitive를 제거한 건 버그가 아니라 HTTP/2 스펙�
 val rawHeader = exchange.request.headers
     .toSingleValueMap()                              // Map<String, String> 변환
     .entries
-    .firstOrNull { it.key.equals("kbank-header", ignoreCase = true) }
+    .firstOrNull { it.key.equals("x-common-header", ignoreCase = true) }
     ?.value
 ```
 

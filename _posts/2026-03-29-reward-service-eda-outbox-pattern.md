@@ -139,7 +139,7 @@ Outbox 테이블을 Debezium이 CDC로 감시하다가 Kafka로 발행함.
 ┌─────────────────────────────────────────────────────────────────┐   │
 │                      PostgreSQL                                 │   │
 ├─────────────────────────────────────────────────────────────────┤   │
-│  TB_RWD_EVENT_OCCURRENCE (Outbox)                               │   │
+│  TBL_REWARD_EVENT_OCCURRENCE (Outbox)                               │   │
 │  ┌──────────────┬──────────┬──────────┬────────────┐            │   │
 │  │ occurrence_seq│ user_seq │ event_seq│ status     │            │   │
 │  ├──────────────┼──────────┼──────────┼────────────┤            │   │
@@ -157,7 +157,7 @@ Outbox 테이블을 Debezium이 CDC로 감시하다가 Kafka로 발행함.
 │  reward_debezium_slot → reward_outbox_pub                       │   │
 │                           │                                     │   │
 │                           ▼                                     │   │
-│  Kafka Topic: reward-server.public.tb_rwd_event_occurrence      │───┘
+│  Kafka Topic: reward-server.public.tbl_reward_event_occurrence      │───┘
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -165,17 +165,17 @@ Outbox 테이블을 Debezium이 CDC로 감시하다가 Kafka로 발행함.
 
 ## 테이블 구조
 
-### Outbox 테이블 (TB_RWD_EVENT_OCCURRENCE)
+### Outbox 테이블 (TBL_REWARD_EVENT_OCCURRENCE)
 
 ```sql
-CREATE TABLE TB_RWD_EVENT_OCCURRENCE (
+CREATE TABLE TBL_REWARD_EVENT_OCCURRENCE (
     occurrence_seq BIGSERIAL   NOT NULL,
     user_seq       BIGINT      NOT NULL,
     event_seq      BIGINT      NOT NULL,
     occurred_at    TIMESTAMP   NOT NULL,
     status         VARCHAR(20) NOT NULL DEFAULT 'PENDING',
     created_at     TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT pk_rwd_event_occurrence PRIMARY KEY (occurrence_seq)
+    CONSTRAINT pk_reward_event_occurrence PRIMARY KEY (occurrence_seq)
 );
 ```
 
@@ -183,20 +183,20 @@ CREATE TABLE TB_RWD_EVENT_OCCURRENCE (
 - **status**: `PENDING` → `PROCESSED` / `FAILED`로 Consumer가 업데이트
 - **인덱스 최소화**: Outbox 특성상 쓰기 집중, row 수명 짧음
 
-### 리워드 테이블 (TB_RWD_REWARD_M)
+### 리워드 테이블 (TBL_REWARD_REWARD_MST)
 
 ```sql
-CREATE TABLE TB_RWD_REWARD_M (
+CREATE TABLE TBL_REWARD_REWARD_MST (
     reward_seq      BIGSERIAL NOT NULL,
     base_date_time  TIMESTAMP NOT NULL,
     user_seq        BIGINT    NOT NULL,
     event_seq       BIGINT    NOT NULL,
-    CONSTRAINT pk_rwd_reward_m PRIMARY KEY (reward_seq)
+    CONSTRAINT pk_reward_reward_mst PRIMARY KEY (reward_seq)
 );
 
 -- 기간별 횟수 제한 쿼리용 인덱스
-CREATE INDEX idx_rwd_reward_user_event_date
-    ON TB_RWD_REWARD_M (user_seq, event_seq, base_date_time);
+CREATE INDEX idx_reward_reward_user_event_date
+    ON TBL_REWARD_REWARD_MST (user_seq, event_seq, base_date_time);
 ```
 
 ---
@@ -309,7 +309,7 @@ Outbox 테이블 자체가 도메인 이벤트를 담는 그릇인 셈.
 ## 프로젝트 구조
 
 ```
-src/main/kotlin/com/kbank/.../reward/
+src/main/kotlin/com/example/.../reward/
 ├── api/
 │   ├── occurrence/          # 이벤트 발생 API
 │   │   ├── EventOccurrenceController.kt

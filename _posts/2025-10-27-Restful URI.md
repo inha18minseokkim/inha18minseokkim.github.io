@@ -31,17 +31,17 @@ Representational State Tranfer의 약자로 웹을 이용할때 제약조건들�
 uri에 행위를 사용하지 말고 메소드에 행위를 포함
 
 ```kotlin
-❌ POST http://stock-customer-service.convenience.svc.cluster.local
+❌ POST http://stock-customer-service.app.svc.cluster.local
 /set-push-info
-❌ GET http://stock-customer-service.convenience.svc.cluster.local
+❌ GET http://stock-customer-service.app.svc.cluster.local
 /get-push-info
 ```
 
 
 ```kotlin
-⭕ POST http://stock-customer-service.convenience.svc.cluster.local
+⭕ POST http://stock-customer-service.app.svc.cluster.local
 /push
-⭕ GET http://stock-customer-service.convenience.svc.cluster.local
+⭕ GET http://stock-customer-service.app.svc.cluster.local
 /push
 ```
 

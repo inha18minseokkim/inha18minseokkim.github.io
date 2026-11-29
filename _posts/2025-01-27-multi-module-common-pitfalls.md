@@ -106,12 +106,12 @@ public class ListedStockServiceBlockingImpl implements ListedStockService {
 ```java
 @SpringBootApplication
 @ComponentScan(basePackages = {
-        "com.kbank.convenience.stock.listed.stock.service"
-        ,"com.kbank.convenience.stock"
+        "com.example.app.stock.listed.stock.service"
+        ,"com.example.app.stock"
 })
-@EnableJpaRepositories(basePackages = "com.kbank.convenience.stock.jpa.*")
-@EntityScan(basePackages = "com.kbank.convenience.stock.*")
-@EnableR2dbcRepositories(basePackages = "com.kbank.convenience.stock.listed.stock.*")
+@EnableJpaRepositories(basePackages = "com.example.app.stock.jpa.*")
+@EntityScan(basePackages = "com.example.app.stock.*")
+@EnableR2dbcRepositories(basePackages = "com.example.app.stock.listed.stock.*")
 @Import(DataSourceAutoConfiguration.class) //이런식으로 빈, 엔티티, 레포 선언해놓은 것을 어떤식으로 주입하냐는건 말단 부트 어플리케이션에서 확정짓도록 하자.
 public class ListedStockServiceApplication {
 ```
@@ -128,20 +128,20 @@ public class ListedStockServiceApplication {
 @Entity
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name="TB_STK_LI_STCK_DAILY_INFO_M"
+@Table(name="TBL_STOCK_LISTED_STOCK_DAILY_INFO_MST"
 )
-@jakarta.persistence.Table(name="TB_STK_LI_STCK_DAILY_INFO_M")
+@jakarta.persistence.Table(name="TBL_STOCK_LISTED_STOCK_DAILY_INFO_MST")
 @Getter
 @Setter
 @IdClass(ListedStockPriceId.class)
 public class ListedStockPrice extends TimeStamp implements Serializable {
 
-    @Column("base_dttm")
-    @jakarta.persistence.Column(name="base_dttm")
+    @Column("base_datetime")
+    @jakarta.persistence.Column(name="base_datetime")
     @Id
     private LocalDate baseDate; //기준일자
-    @Column("itms_cd_nbr")
-    @jakarta.persistence.Column(name="itms_cd_nbr")
+    @Column("item_code_no")
+    @jakarta.persistence.Column(name="item_code_no")
     @Id
     private String itemCodeNumber; //종목코드번호
     @Column("stpr_amt")

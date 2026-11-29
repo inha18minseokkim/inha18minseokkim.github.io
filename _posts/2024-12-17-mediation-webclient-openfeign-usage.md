@@ -35,7 +35,7 @@ webflux RestController는 전술한 포스트에서 사용한 webfilter를 그�
 ```java
 @Component
 @Slf4j
-public class KbankHeaderToContextFilter implements WebFilter {
+public class CommonHeaderToContextFilter implements WebFilter {
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
         return chain.filter(exchange)
@@ -57,15 +57,15 @@ ExchangeFilterFunction.ofRequestProcessor를 사용해서 request를 가로챌 �
 @Bean
 public WebClient.Builder webClientBuilder() {
     return WebClient.builder()
-            .filter(kbankHeaderPropagationFilter()
+            .filter(commonHeaderPropagationFilter()
             );
 }
 
-private static ExchangeFilterFunction kbankHeaderPropagationFilter() {
+private static ExchangeFilterFunction commonHeaderPropagationFilter() {
     return ExchangeFilterFunction
             .ofRequestProcessor(
                     request -> Mono.deferContextual(context -> {
-                                //KbankHeaderToContextFilter 에서 ContextWrite 한 헤더 값을 여기서 Context get 함
+                                //CommonHeaderToContextFilter 에서 ContextWrite 한 헤더 값을 여기서 Context get 함
                                 log.debug("WebClient header from Context {}", context.get("kbank_standard_header").toString());
                                 log.debug("{}", request.url());
                                 //ClientRequest를 새로 만들어서 헤더값을 propagate 함. 이러면 종단 파드에 헤더 전달 가능.

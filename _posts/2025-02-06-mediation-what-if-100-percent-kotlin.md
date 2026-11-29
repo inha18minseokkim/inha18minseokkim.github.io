@@ -157,7 +157,7 @@ open class ApiClientConfig(
     @Bean
     open fun webClientBuilder: WebClient.Builder {
         return WebClient.builder
-                .filter(kbankHeaderPropagationFilter
+                .filter(commonHeaderPropagationFilter
                 )
     }
 
@@ -172,11 +172,11 @@ open class ApiClientConfig(
 
     companion object {
         var log = logger
-        private fun kbankHeaderPropagationFilter: ExchangeFilterFunction {
+        private fun commonHeaderPropagationFilter: ExchangeFilterFunction {
             return ExchangeFilterFunction
                     .ofRequestProcessor { request: ClientRequest ->
                         Mono.deferContextual<ClientRequest> { context: ContextView ->
-                            //KbankHeaderToContextFilter 에서 ContextWrite 한 헤더 값을 여기서 Context get 함
+                            //CommonHeaderToContextFilter 에서 ContextWrite 한 헤더 값을 여기서 Context get 함
                             log.debug("WebClient header from Context {}", context.get<Any>("kbank_standard_header").toString)
                             log.debug("{}", request.url)
                             //ClientRequest를 새로 만들어서 헤더갑을 propagate 함. 이러면 종단 파드에 헤더 전달 가능.

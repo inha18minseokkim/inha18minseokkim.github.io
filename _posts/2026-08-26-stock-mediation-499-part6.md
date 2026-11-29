@@ -116,7 +116,7 @@ traceId=281a7c04cc196189591dd34eca4842d0,spanId=dc89c6a7ddf3c9b3  ← GlobalExce
 
 ## 정리
 
-- 로그 포맷은 `[traceId=,spanId=]` + `kbankSeverity`/`kbankLogType`을 logback 패턴 레벨로 옮겼고, AccessLog만 JSON 유지
+- 로그 포맷은 `[traceId=,spanId=]` + `commonSeverity`/`commonLogType`을 logback 패턴 레벨로 옮겼고, AccessLog만 JSON 유지
 - Proxy 기반 `tracingLogger`는 원복하고, `Context.restoring{}`으로 옮기는 과정에서 `makeCurrent()` no-op 버그를 하나 더 잡음
 - OTel Context → MDC라는 방향, CoroutineContext(Continuation 자체가 들고 다님) vs OTel Context(ThreadLocal, 매 hop마다 재부착 필요)라는 구조 차이를 짚고 나니 답이 나왔음
 - 결론: 요청 진입 시점에 `Span.current()`를 딱 한 번 읽어서 CoroutineContext로 실어두면, 그 뒤로는 캡처/복원 없이 어디서든 안전하게 꺼내 씀 - 사내 컨텍스트 연동 방식에서 이미 쓰던 패턴 그대로
@@ -133,7 +133,7 @@ traceId=281a7c04cc196189591dd34eca4842d0,spanId=dc89c6a7ddf3c9b3  ← GlobalExce
 
 **PR #7 (CoroutineContext)**
 - 장점: suspend 함수 체인이라 컴파일러가 CoroutineContext 전달을 강제한다 — "전파가 빠지는 경로" 자체가 존재할 수 없다.
-- 단점: suspend 함수로 다 바꿔야 하다보니 영향도가 있다 — `WebClientManager`의 `*WithoutKbankContext` 3종, `EtfService`/`ListedStockService`/`OverseasStockService`의 `*ForJob()` 메서드, `ProductJob`/`PriceJob`까지 총 9개 파일을 건드려야 했고, 순수 Reactor 체인(`Flux.interval().flatMap{}`)과의 경계에서 `mono{}`/`awaitSingle()`로 다리를 놓다 보니 `ProductJob`/`PriceJob`의 실행 스케줄러가 `boundedElastic`에서 `Dispatchers.Default`로 바뀌는 부수효과도 생겼다(지금은 순수 non-blocking WebClient 호출뿐이라 무해하지만, 나중에 블로킹 코드가 들어가면 다시 봐야 함). 그냥 suspend로 다 바꿨다. 아 이래서 사람들이 suspend 쓰면 다 suspend 써야 하는구나를 뼈저리게 느꼈다.
+- 단점: suspend 함수로 다 바꿔야 하다보니 영향도가 있다 — `WebClientManager`의 `*WithoutCommonContext` 3종, `EtfService`/`ListedStockService`/`OverseasStockService`의 `*ForJob()` 메서드, `ProductJob`/`PriceJob`까지 총 9개 파일을 건드려야 했고, 순수 Reactor 체인(`Flux.interval().flatMap{}`)과의 경계에서 `mono{}`/`awaitSingle()`로 다리를 놓다 보니 `ProductJob`/`PriceJob`의 실행 스케줄러가 `boundedElastic`에서 `Dispatchers.Default`로 바뀌는 부수효과도 생겼다(지금은 순수 non-blocking WebClient 호출뿐이라 무해하지만, 나중에 블로킹 코드가 들어가면 다시 봐야 함). 그냥 suspend로 다 바꿨다. 아 이래서 사람들이 suspend 쓰면 다 suspend 써야 하는구나를 뼈저리게 느꼈다.
 - 단점: 확장성이 없다. 지금 이건 순수 로그를 찍기 위한 목적으로 코루틴 컨텍스트에 박아넣는 건데, 나중에 어떤 개발자(미래 다른 시간속의 나 포함)가 "어 여기는 MDC 전파 되네?" 하고 MDC 기반으로 되어있는 어떤 기능을 이식하는 순간 개판오분전이 될 것 같아서 좀 우려스럽다.
 
 지금 이 서비스가 필요한 건 "요청 하나에 대해 로그들이 같은 traceId로 묶이는 것"이지 진짜 분산 트레이싱 백엔드 연동은 아니라서, 정확성이 라이브러리의 자동전파 가정이 아니라 언어 차원에서 보장되는 PR #7 쪽에 손을 들어줬다. PR #5는 코멘트로 근거를 남기고 닫고, PR #7을 `master`에 머지했다.

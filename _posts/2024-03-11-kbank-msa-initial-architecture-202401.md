@@ -19,7 +19,7 @@ api-gateway에서 post를 그대로 받아서 body에 있는 케이뱅크 표준
 
 ```java
 {"haeder_part" : {
-		"mciIntfId" : "CSVSTK1000005",
+		"mciIntfId" : "IF_STOCK_1000005",
 		.....
 	},
 	"body_part" : {

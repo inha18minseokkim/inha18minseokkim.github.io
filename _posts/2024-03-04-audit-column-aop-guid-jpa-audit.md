@@ -13,7 +13,7 @@ category:
 ---
 현재 행내에는 등록id, 등록guid, 등록일시, 수정id,수정guid,수정일시 6가지 컬럼을 이력성으로 남겨둠
 사용하지 않는 경우에는.. 그럴일은 없음. 무조건 하라고 함.
-bxm 기존에는 rgst_dt,rgst_guid_id,rgst_dttm,amnn…. 6개를 다 get set 해서 넘겨줘야했음. 
+bxm 기존에는 created_date,created_guid_id,created_datetime,amnn…. 6개를 다 get set 해서 넘겨줘야했음. 
 MSA 환경 Spring Boot로 넘어오면서 AOP를 자유롭게 사용할 수 있으니 업무 DTO, 업무로직에서 이력로그 getset 부분을 없애봄
 
 # MCI 에서 헤더부분 가져오는 로직
@@ -92,22 +92,22 @@ RestController에서 들어올 때 헤더값들 가져오는 로직(대충 필�
 @NoArgsConstructor
 @EntityListeners({AuditingEntityListener.class, GuidAuditListener.class})
 public abstract class TimeStamp {
-    @Column(name = "rgst_id")
+    @Column(name = "created_id")
     @CreatedBy
     private String registerId;
-    @Column(name = "rgst_guid_id")
+    @Column(name = "created_guid_id")
     @CreatedGuid
     private String registerGuidId;
-    @Column(name="rgst_dttm")
+    @Column(name="created_datetime")
     @CreatedDate
     private LocalDateTime registerDateTime;
-    @Column(name="amnn_id")
+    @Column(name="modified_id")
     @LastModifiedBy
     private String amendId;
-    @Column(name="amnn_guid_id")
+    @Column(name="modified_guid_id")
     @ModifiedGuid
     private String amendGuidId;
-    @Column(name="amnn_dttm")
+    @Column(name="modified_datetime")
     @LastModifiedDate
     private LocalDateTime amendDateTime;
 }
@@ -188,21 +188,21 @@ public class GuidAuditListener {
 @NoArgsConstructor
 @EntityListeners({AuditingEntityListener.class, GuidAuditListener.class})
 public abstract class TimeStamp {
-    @Column(name = "rgst_id")
+    @Column(name = "created_id")
     @CreatedBy
     private String registerId;
-    @Column(name = "rgst_guid_id")
+    @Column(name = "created_guid_id")
     private String registerGuidId;
-    @Column(name="rgst_dttm")
+    @Column(name="created_datetime")
     @CreatedDate
     private LocalDateTime registerDateTime;
-    @Column(name="amnn_id")
+    @Column(name="modified_id")
     @LastModifiedBy
     private String amendId;
-    @Column(name="amnn_guid_id")
+    @Column(name="modified_guid_id")
     @ModifiedGuid
     private String amendGuidId;
-    @Column(name="amnn_dttm")
+    @Column(name="modified_datetime")
     private LocalDateTime amendDateTime;
 
     @PrePersist

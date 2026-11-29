@@ -234,7 +234,7 @@ jpa를 사용하지 않는다면 필요하지 않다. 우리가 인터넷에 찾
 public LocalContainerEntityManagerFactoryBean entityManagerFactory() {
     LocalContainerEntityManagerFactoryBean factoryBean = new LocalContainerEntityManagerFactoryBean();
     factoryBean.setDataSource(businessDataSource());
-    factoryBean.setPackagesToScan("com.kbank.convenience.stock.*"); // JPA 엔티티 패키지 경로
+    factoryBean.setPackagesToScan("com.example.app.stock.*"); // JPA 엔티티 패키지 경로
 
     JpaVendorAdapter vendorAdapter = new HibernateJpaVendorAdapter();
     factoryBean.setJpaVendorAdapter(vendorAdapter);
