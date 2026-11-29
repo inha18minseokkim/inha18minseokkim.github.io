@@ -42,7 +42,7 @@ Unsatisfied dependency expressed through field 'memberServiceImpl': Bean named '
 CGLIB의 경우
 구현체 Impl기반으로 새로운 프록시를 만듬. 그러므로 따지고보면 타입이 ImplImpl이겠지?? 직계 타입을 만들기 때문에 타입호환 됨.
 
-비슷하게 카드계 Bxm에서 KbankApplicationContext.getBean을 이상한(?) 방식으로 호출하게 되면 com.sun.proxy.$Proxy  타입이라 클래스 타입이랑 맞지않는다는 이상한 소리를 함.
+비슷하게 카드계 Bxm에서 CommonApplicationContext.getBean을 이상한(?) 방식으로 호출하게 되면 com.sun.proxy.$Proxy  타입이라 클래스 타입이랑 맞지않는다는 이상한 소리를 함.
 	아마 JDK Dynamic Proxy를 내부적으로 사용해서 그런것같은데
 	문제는 Enhancer By CGLIB 로그가 찍히기도 한다
 	둘 다 사용하는건가..?

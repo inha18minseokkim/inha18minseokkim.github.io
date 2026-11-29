@@ -20,12 +20,12 @@ category:
 -- V1: SQL이 비즈니스 로직까지 떠안은 경우
 ORDER BY
   baseDt ASC,
-  CASE WHEN sbscStartYn = 'Y' THEN '1' ELSE '9' END ASC,
-  CASE WHEN stckLstnYn  = 'Y' THEN '2' ELSE '9' END ASC,
-  CASE WHEN dmdFrcsStartYn = 'Y' THEN '3' ELSE '9' END ASC,
-  dmdFrcsRvlrRt DESC,
-  stckKorNm ASC,
-  itmsCdNbr ASC
+  CASE WHEN subscriptionStartFlag = 'Y' THEN '1' ELSE '9' END ASC,
+  CASE WHEN stockListingFlag  = 'Y' THEN '2' ELSE '9' END ASC,
+  CASE WHEN demandForecastStartFlag = 'Y' THEN '3' ELSE '9' END ASC,
+  demandForecastCompetitionRatio DESC,
+  stockKrName ASC,
+  itemCodeNo ASC
 ```
 
 이걸 왜 바꾸냐? 크게 세 가지 이유가 있다.
@@ -39,8 +39,8 @@ TOBE(V2)는 단순하다.
 ```java
 // V2: DB에서 단순 범위 조회만
 public List<Ipo> getIpoDatasByStatus(IpoDatasByStatusGetInDto in) {
-    return query.selectFrom(tbStkPbofSbscInfoX)
-        .where(tbStkPbofSbscInfoX.dmdFrcsStartDt.between(dateFrom, dateTo))
+    return query.selectFrom(tblStockOfferingSubscriptionInfoLog)
+        .where(tblStockOfferingSubscriptionInfoLog.demandForecastStartDate.between(dateFrom, dateTo))
         .fetch().stream()
         .map(ipoJpaMapper::toIpoFromEntity).toList();
 }
@@ -209,7 +209,7 @@ void assertMonthlyEquivalence(...) {
     // V2 조합 결과 (stock-mediation 로직을 Java로 재현)
     GetIpoMonthlyDataResponse tobe = combineV2WithSchedule(...);
 
-    assertThat(v1.pbofStckList()).isEqualTo(tobe.pbofStckList());
+    assertThat(v1.offeringStockList()).isEqualTo(tobe.offeringStockList());
 }
 ```
 
@@ -236,8 +236,8 @@ static void fetchResponses() throws Exception {
 
 @Test void 첫번째_아이템_종목코드_동일() {
     assertEquals(
-        v1Root.path("pbofStckList").get(0).path("itmsCdNbr").asText(),
-        tobeRoot.path("pbofStckList").get(0).path("itmsCdNbr").asText()
+        v1Root.path("offeringStockList").get(0).path("itemCodeNo").asText(),
+        tobeRoot.path("offeringStockList").get(0).path("itemCodeNo").asText()
     );
 }
 ```
@@ -247,9 +247,9 @@ static void fetchResponses() throws Exception {
 ```java
 @Test void 첫번째_아이템_수요예측경쟁률_동일() {
     BigDecimal v1Ratio = new BigDecimal(
-        v1Root.path("pbofStckList").get(0).path("dmdFrcsRvlrRt").asText());
+        v1Root.path("offeringStockList").get(0).path("demandForecastCompetitionRatio").asText());
     BigDecimal tobeRatio = new BigDecimal(
-        tobeRoot.path("pbofStckList").get(0).path("dmdFrcsRvlrRt").asText());
+        tobeRoot.path("offeringStockList").get(0).path("demandForecastCompetitionRatio").asText());
     assertEquals(0, v1Ratio.compareTo(tobeRatio)); // "251.00" == 251.0
 }
 ```
@@ -258,13 +258,13 @@ static void fetchResponses() throws Exception {
 
 주간 조회는 월간보다 단순해 보이지만 함정이 있다.
 
-V1에서 주간 조회는 `inqDate`를 기준으로 해당 주를 계산해서 조회한다. V2는 별도 weekly 엔드포인트가 없고, `/v2/items?ipoStatus=SUBSCRIPTION` 파라미터를 조절해서 사용한다.
+V1에서 주간 조회는 `inquiryDate`를 기준으로 해당 주를 계산해서 조회한다. V2는 별도 weekly 엔드포인트가 없고, `/v2/items?ipoStatus=SUBSCRIPTION` 파라미터를 조절해서 사용한다.
 
 ```kotlin
 // stock-mediation: 주간 = SUBSCRIPTION × ±3개월
-val inqLocalDate = LocalDate.parse(inqDate, yyyyMMdd)
-val weekStart = inqLocalDate.minusMonths(3).with(DayOfWeek.MONDAY)
-val weekEnd   = inqLocalDate.plusMonths(3).with(DayOfWeek.SUNDAY)
+val inquiryLocalDate = LocalDate.parse(inquiryDate, yyyyMMdd)
+val weekStart = inquiryLocalDate.minusMonths(3).with(DayOfWeek.MONDAY)
+val weekEnd   = inquiryLocalDate.plusMonths(3).with(DayOfWeek.SUNDAY)
 val deltaDay  = ChronoUnit.DAYS.between(weekStart, weekEnd)
 ```
 
@@ -337,11 +337,11 @@ if (isNoCursor) {
 V2 QueryDSL에서 SUBSCRIPTION 상태 조회 시 OR 조건을 쓴다.
 
 ```java
-.where(sbscStartDt.between(from, to)
-    .or(sbscClsgDt.between(from, to)))
+.where(subscriptionStartDate.between(from, to)
+    .or(subscriptionClosingDate.between(from, to)))
 ```
 
-이 때문에 `sbscStartDt`가 조회 범위 이전인데 `sbscClsgDt`만 범위 안에 걸리는 아이템이 포함됐다. 이걸 Java 레벨에서 필터링해야 한다.
+이 때문에 `subscriptionStartDate`가 조회 범위 이전인데 `subscriptionClosingDate`만 범위 안에 걸리는 아이템이 포함됐다. 이걸 Java 레벨에서 필터링해야 한다.
 
 ### 버그 3: 튜플커서 로직 오류 (date > D 아이템에 불필요한 필터 적용)
 

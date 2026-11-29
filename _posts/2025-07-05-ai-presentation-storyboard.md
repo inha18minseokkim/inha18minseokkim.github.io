@@ -142,16 +142,16 @@ def to_query_params(request: dict) -> str:
     return "&".join(f"{k}={v}" for k, v in request.items() if v is not None)
 
 @tool
-def get_listed_stock_past_financial_statements(itms_cd_nbr: str, target_financial_statement: str):
+def get_listed_stock_past_financial_statements(item_code_no: str, target_financial_statement: str):
     """
     과거 재무제표를 조회한다.
     :param
-        itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930
+        item_code_no(str) : 6자리 종목코드번호 ex)005930
         target_financial_statement(str) : SALES, OPERATING_PROFIT, NET_INCOME, ASSET, LIABILITY, EQUITY 중 하나
 
     """
     return requests.get(
-        f"http://케이뱅크MSA엔드포인트/listed-stock-service/listed-stock/v1/{itms_cd_nbr}/financial/statement/past/{target_financial_statement}"
+        f"http://케이뱅크MSA엔드포인트/listed-stock-service/listed-stock/v1/{item_code_no}/financial/statement/past/{target_financial_statement}"
     ).json()
 @tool
 def get_rank(order_code: str, limitLength: int):
@@ -195,17 +195,17 @@ decide_after_extract : {'query': '삼성전자 재무비율 알려줘', 'stock_n
 decide_after_extract: symbol_to_code로 이동
 찾았다 삼성전자
 choose_tool : {'query': '삼성전자 재무비율 알려줘', 'converted_query': '005930 재무비율 알려줘', 'stock_names': ['삼성전자']}
-extract_function_parameter : name='get_listed_stock_financial_ratio' description='재무비율을 조회한다.\n:param\n    itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930' args_schema=<class 'langchain_core.utils.pydantic.get_listed_stock_financial_ratio'> func=<function get_listed_stock_financial_ratio at 0x11a79bc70>
-call_selected_tool : {'query': '삼성전자 재무비율 알려줘', 'converted_query': '005930 재무비율 알려줘', 'stock_names': ['삼성전자'], 'tool_name': 'get_listed_stock_financial_ratio', 'extracted_parameters': {'itms_cd_nbr': '005930'}}
-call_selected_tool : name='get_listed_stock_financial_ratio' description='재무비율을 조회한다.\n:param\n    itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930' args_schema=<class 'langchain_core.utils.pydantic.get_listed_stock_financial_ratio'> func=<function get_listed_stock_financial_ratio at 0x11a79bc70> {'acnBaseDt': [2025, 2, 6], 'itmsCdNbr': '005930', 'bpsVal': 52002.0, 'epsVal': 2131.0, 'perVal': 25.34022, 'pbrVal': 1.038422, 'pstkDivdVal': 1444.0, 'dvdnErnnRate': 2.674074} 
+extract_function_parameter : name='get_listed_stock_financial_ratio' description='재무비율을 조회한다.\n:param\n    item_code_no(str) : 6자리 종목코드번호 ex)005930' args_schema=<class 'langchain_core.utils.pydantic.get_listed_stock_financial_ratio'> func=<function get_listed_stock_financial_ratio at 0x11a79bc70>
+call_selected_tool : {'query': '삼성전자 재무비율 알려줘', 'converted_query': '005930 재무비율 알려줘', 'stock_names': ['삼성전자'], 'tool_name': 'get_listed_stock_financial_ratio', 'extracted_parameters': {'item_code_no': '005930'}}
+call_selected_tool : name='get_listed_stock_financial_ratio' description='재무비율을 조회한다.\n:param\n    item_code_no(str) : 6자리 종목코드번호 ex)005930' args_schema=<class 'langchain_core.utils.pydantic.get_listed_stock_financial_ratio'> func=<function get_listed_stock_financial_ratio at 0x11a79bc70> {'actionBaseDate': [2025, 2, 6], 'itemCodeNo': '005930', 'bpsVal': 52002.0, 'epsVal': 2131.0, 'perVal': 25.34022, 'pbrVal': 1.038422, 'pstkDivdVal': 1444.0, 'dvdnErnnRate': 2.674074} 
 
 ```
 
 결과(케이뱅크 MSA 서비스 응답값)
 
 ```json
-{'acnBaseDt': [2025, 2, 6], 
-'itmsCdNbr': '005930',
+{'actionBaseDate': [2025, 2, 6], 
+'itemCodeNo': '005930',
  'bpsVal': 52002.0,
  'epsVal': 2131.0, 
  'perVal': 25.34022,
@@ -314,17 +314,17 @@ connection = psycopg2.connect(
 )
 
 upsert_sql = """
-    INSERT INTO tb_stk_ovrs_mgcp_m (
-        mgcp_id, mgcp_nm, mgcp_eng_nm, psnt_aum_amt, bf_aum_amt, aum_chng_amt, inst_updt_dttm
+    INSERT INTO tbl_stock_overseas_megacap_mst (
+        megacap_id, megacap_name, megacap_en_name, present_aum_amount, bf_aum_amt, aum_change_amount, agency_updated_datetime
     ) VALUES (%s, %s, %s, %s, %s, %s, %s)
-    ON CONFLICT (mgcp_id)
+    ON CONFLICT (megacap_id)
     DO UPDATE SET
-        mgcp_nm = EXCLUDED.mgcp_nm,
-        mgcp_eng_nm = EXCLUDED.mgcp_eng_nm,
-        psnt_aum_amt = EXCLUDED.psnt_aum_amt,
+        megacap_name = EXCLUDED.megacap_name,
+        megacap_en_name = EXCLUDED.megacap_en_name,
+        present_aum_amount = EXCLUDED.present_aum_amount,
         bf_aum_amt = EXCLUDED.bf_aum_amt,
-        aum_chng_amt = EXCLUDED.aum_chng_amt,
-        inst_updt_dttm = EXCLUDED.inst_updt_dttm
+        aum_change_amount = EXCLUDED.aum_change_amount,
+        agency_updated_datetime = EXCLUDED.agency_updated_datetime
 """
 
 with connection:

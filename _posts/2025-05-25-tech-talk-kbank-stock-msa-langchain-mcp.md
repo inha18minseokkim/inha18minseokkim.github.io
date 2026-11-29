@@ -106,72 +106,72 @@ def to_query_params(request: dict) -> str:
     return "&".join(f"{k}={v}" for k, v in request.items() if v is not None)
 
 @tool
-def get_listed_stock_past_financial_statements(itms_cd_nbr: str, target_financial_statement: str):
+def get_listed_stock_past_financial_statements(item_code_no: str, target_financial_statement: str):
     """
     과거 재무제표를 조회한다.
     :param
-        itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930
+        item_code_no(str) : 6자리 종목코드번호 ex)005930
         target_financial_statement(str) : SALES, OPERATING_PROFIT, NET_INCOME, ASSET, LIABILITY, EQUITY 중 하나
 
     """
     return requests.get(
-        f"http://localhost:38080/listed-stock-service/listed-stock/v1/{itms_cd_nbr}/financial/statement/past/{target_financial_statement}"
+        f"http://localhost:38080/listed-stock-service/listed-stock/v1/{item_code_no}/financial/statement/past/{target_financial_statement}"
     ).json()
 
 @tool
-def get_listed_stock_financial_ratio(itms_cd_nbr: str):
+def get_listed_stock_financial_ratio(item_code_no: str):
     """
     재무비율을 조회한다.
     :param
-        itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930
+        item_code_no(str) : 6자리 종목코드번호 ex)005930
 
     """
     return requests.get(
-        f"http://localhost:38080/listed-stock-service/listed-stock/v1/{itms_cd_nbr}/financial/ratio"
+        f"http://localhost:38080/listed-stock-service/listed-stock/v1/{item_code_no}/financial/ratio"
     ).json()
 
 @tool
-def get_listed_stock_financial_statement(itms_cd_nbr: str):
+def get_listed_stock_financial_statement(item_code_no: str):
     """
     최신 재무제표를 조회한다.
     :param
-        itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930
+        item_code_no(str) : 6자리 종목코드번호 ex)005930
     """
     return requests.get(
-        f"http://localhost:38080/listed-stock-service/listed-stock/v1/financial/statement/latest/{itms_cd_nbr}"
+        f"http://localhost:38080/listed-stock-service/listed-stock/v1/financial/statement/latest/{item_code_no}"
     ).json()
 
 @tool
-def get_listed_stock_v2(itms_cd_nbr: str):
+def get_listed_stock_v2(item_code_no: str):
     """
     상장주식 상세정보 (v2)를 조회한다.
     :param
-        itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930
+        item_code_no(str) : 6자리 종목코드번호 ex)005930
     """
     return requests.get(
-        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{itms_cd_nbr}"
+        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{item_code_no}"
     ).json()
 
 @tool
-def get_listed_stock_summary_v2(itms_cd_nbr: str):
+def get_listed_stock_summary_v2(item_code_no: str):
     """
     상장주식 요약정보 (v2)를 조회한다.
     :param
-        itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930
+        item_code_no(str) : 6자리 종목코드번호 ex)005930
     """
     return requests.get(
-        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{itms_cd_nbr}/summary"
+        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{item_code_no}/summary"
     ).json()
 
 @tool
-def get_latest_price(itms_cd_nbr: str):
+def get_latest_price(item_code_no: str):
     """
     최신 가격 정보를 조회한다.
     :param
-        itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930
+        item_code_no(str) : 6자리 종목코드번호 ex)005930
     """
     return requests.get(
-        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{itms_cd_nbr}/price/latest"
+        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{item_code_no}/price/latest"
     ).json()
 
 @tool
@@ -185,32 +185,32 @@ def get_latest_prices():
     ).json()
 
 @tool
-def get_price_difference(itms_cd_nbr: str, fromPriceBaseDt: str):
+def get_price_difference(item_code_no: str, fromPriceBaseDt: str):
     """
-    itms_cd_nbr 종목의 fromPriceBaseDt 와 최신 가격 차이를 조회한다.
+    item_code_no 종목의 fromPriceBaseDt 와 최신 가격 차이를 조회한다.
     :param
-        itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930
+        item_code_no(str) : 6자리 종목코드번호 ex)005930
         fromPriceBaseDt(str) : 'yyyy-MM-dd' 비교 대상 가격 일자(필수)
     """
     request = {"fromPriceBaseDt" : fromPriceBaseDt}
     query_string = to_query_params(request)
     return requests.get(
-        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{itms_cd_nbr}/price/difference?{query_string}"
+        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{item_code_no}/price/difference?{query_string}"
     ).json()
 
 @tool
-def get_prices(itms_cd_nbr: str, priceBaseDt: str, deltaDay: int):
+def get_prices(item_code_no: str, priceBaseDt: str, deltaDay: int):
     """
     특정 종목의 가격 정보를 기간별로 조회한다.
     :param
-        itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930
+        item_code_no(str) : 6자리 종목코드번호 ex)005930
         priceBaseDt(str) : 'yyyy-MM-dd' 비교 대상 가격 일자(필수)
         deltaDay(int) :  priceBaseDt 로 부터 얼마나 과거로 갈지
     """
     request = {"priceBaseDt" : priceBaseDt, "deltaDay" : deltaDay}
     query_string = to_query_params(request)
     return requests.get(
-        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{itms_cd_nbr}/prices?{query_string}"
+        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{item_code_no}/prices?{query_string}"
     ).json()
 
 
@@ -300,7 +300,7 @@ def symbol_to_code(state: StockQueryState) -> StockQueryState:
     """
     response = requests.get("http://localhost:38080/listed-stock-service/listed-stock/v2/")
     items = response.json()
-    name_to_code = {item["stckKorNm"]: item["itmsCdNbr"] for item in items}
+    name_to_code = {item["stockKrName"]: item["itemCodeNo"] for item in items}
     before_converted_query = state['query']
     for stock_name in state['stock_names']:
         # 종목명 -> 종목코드 매핑
@@ -375,11 +375,11 @@ def extract_function_parameter(state: StockQueryState) -> StockQueryState:
 
 예시 1)
     tool :
-    name='get_latest_price' description='최신 가격 정보를 조회한다.\n:param\n    itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930' args_schema=<class 'langchain_core.utils.pydantic.get_latest_price'> func=<function get_latest_price at 0x11874bc70>
+    name='get_latest_price' description='최신 가격 정보를 조회한다.\n:param\n    item_code_no(str) : 6자리 종목코드번호 ex)005930' args_schema=<class 'langchain_core.utils.pydantic.get_latest_price'> func=<function get_latest_price at 0x11874bc70>
     query :
     005930 최신 가격 알려줘
     출력 :
-        {{ "parameters" : {{"itms_cd_nbr" : "005930"}} }}
+        {{ "parameters" : {{"item_code_no" : "005930"}} }}
 예시 2)
     tool :
     name='get_rank' description='랭킹 데이터를 조회한다.\n:param\n    order_code(enum) : "PRICE_CHANGE_DESCENDING", "VOLUME_DESCENDING", "VALUE_DESCENDING" 중 필수로 하나 선택\n    limitLength(int) : 최대 몇 개 보여줄지' args_schema=<class 'langchain_core.utils.pydantic.get_rank'> func=<function get_rank at 0x1187df1c0>
@@ -497,10 +497,10 @@ decide_after_extract : {'query': '삼성전자 재무비율 알려줘', 'stock_n
 decide_after_extract: symbol_to_code로 이동
 찾았다 삼성전자
 choose_tool : {'query': '삼성전자 재무비율 알려줘', 'converted_query': '005930 재무비율 알려줘', 'stock_names': ['삼성전자']}
-extract_function_parameter : name='get_listed_stock_financial_ratio' description='재무비율을 조회한다.\n:param\n    itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930' args_schema=<class 'langchain_core.utils.pydantic.get_listed_stock_financial_ratio'> func=<function get_listed_stock_financial_ratio at 0x11a79bc70>
-call_selected_tool : {'query': '삼성전자 재무비율 알려줘', 'converted_query': '005930 재무비율 알려줘', 'stock_names': ['삼성전자'], 'tool_name': 'get_listed_stock_financial_ratio', 'extracted_parameters': {'itms_cd_nbr': '005930'}}
-call_selected_tool : name='get_listed_stock_financial_ratio' description='재무비율을 조회한다.\n:param\n    itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930' args_schema=<class 'langchain_core.utils.pydantic.get_listed_stock_financial_ratio'> func=<function get_listed_stock_financial_ratio at 0x11a79bc70> {'acnBaseDt': [2025, 2, 6], 'itmsCdNbr': '005930', 'bpsVal': 52002.0, 'epsVal': 2131.0, 'perVal': 25.34022, 'pbrVal': 1.038422, 'pstkDivdVal': 1444.0, 'dvdnErnnRate': 2.674074} 
-{'acnBaseDt': [2025, 2, 6], 'itmsCdNbr': '005930', 'bpsVal': 52002.0, 'epsVal': 2131.0, 'perVal': 25.34022, 'pbrVal': 1.038422, 'pstkDivdVal': 1444.0, 'dvdnErnnRate': 2.674074}
+extract_function_parameter : name='get_listed_stock_financial_ratio' description='재무비율을 조회한다.\n:param\n    item_code_no(str) : 6자리 종목코드번호 ex)005930' args_schema=<class 'langchain_core.utils.pydantic.get_listed_stock_financial_ratio'> func=<function get_listed_stock_financial_ratio at 0x11a79bc70>
+call_selected_tool : {'query': '삼성전자 재무비율 알려줘', 'converted_query': '005930 재무비율 알려줘', 'stock_names': ['삼성전자'], 'tool_name': 'get_listed_stock_financial_ratio', 'extracted_parameters': {'item_code_no': '005930'}}
+call_selected_tool : name='get_listed_stock_financial_ratio' description='재무비율을 조회한다.\n:param\n    item_code_no(str) : 6자리 종목코드번호 ex)005930' args_schema=<class 'langchain_core.utils.pydantic.get_listed_stock_financial_ratio'> func=<function get_listed_stock_financial_ratio at 0x11a79bc70> {'actionBaseDate': [2025, 2, 6], 'itemCodeNo': '005930', 'bpsVal': 52002.0, 'epsVal': 2131.0, 'perVal': 25.34022, 'pbrVal': 1.038422, 'pstkDivdVal': 1444.0, 'dvdnErnnRate': 2.674074} 
+{'actionBaseDate': [2025, 2, 6], 'itemCodeNo': '005930', 'bpsVal': 52002.0, 'epsVal': 2131.0, 'perVal': 25.34022, 'pbrVal': 1.038422, 'pstkDivdVal': 1444.0, 'dvdnErnnRate': 2.674074}
 ```
 
 
@@ -519,7 +519,7 @@ decide_after_extract: symbol_to_code로 이동
 choose_tool : {'query': '오늘 가격 가장 많이 하락한 순으로 5종목만 보여줘', 'converted_query': '오늘 가격 가장 많이 하락한 순으로 5종목만 보여줘', 'stock_names': []}
 extract_function_parameter : name='get_rank' description='랭킹 데이터를 조회한다.\n:param\n    order_code(enum) : "PRICE_CHANGE_DESCENDING", "VOLUME_DESCENDING", "VALUE_DESCENDING" 중 필수로 하나 선택\n        enum에 대한 세부 설명:\n            PRICE_CHANGE_DESCENDING -> 가격이 많이 하락한 순 \n            VOLUME_DESCENDING -> 거래량이 많은 순\n            VALUE_DESCENDING -> 거래대금이 많은 순\n    limitLength(int) : 최대 몇 개 보여줄지' args_schema=<class 'langchain_core.utils.pydantic.get_rank'> func=<function get_rank at 0x11aabce50>
 call_selected_tool : {'query': '오늘 가격 가장 많이 하락한 순으로 5종목만 보여줘', 'converted_query': '오늘 가격 가장 많이 하락한 순으로 5종목만 보여줘', 'stock_names': [], 'tool_name': 'get_rank', 'extracted_parameters': {'order_code': 'PRICE_CHANGE_DESCENDING', 'limitLength': 5}}
-call_selected_tool : name='get_rank' description='랭킹 데이터를 조회한다.\n:param\n    order_code(enum) : "PRICE_CHANGE_DESCENDING", "VOLUME_DESCENDING", "VALUE_DESCENDING" 중 필수로 하나 선택\n        enum에 대한 세부 설명:\n            PRICE_CHANGE_DESCENDING -> 가격이 많이 하락한 순 \n            VOLUME_DESCENDING -> 거래량이 많은 순\n            VALUE_DESCENDING -> 거래대금이 많은 순\n    limitLength(int) : 최대 몇 개 보여줄지' args_schema=<class 'langchain_core.utils.pydantic.get_rank'> func=<function get_rank at 0x11aabce50> {'list': [{'instUpdtDttm': [2025, 3, 27, 0, 0], 'itmsCdNbr': '308100', 'stckKorNm': '형지글로벌', 'stprAmt': 3245, 'hiprAmt': 3640, 'loprAmt': 3175, 'clprAmt': 3640, 'vlm': 190632, 'valeAmt': 674157200, 'chngPriceAmt': 840, 'chngRate': 30.0, 'aissStckCnt': 6624733, 'mrktPriceTlam': 24114028120, 'txStopYn': 'N', 'scrtsDsVal': 'ETF'}, {'instUpdtDttm': [2025, 3, 27, 0, 0], 'itmsCdNbr': '244460', 'stckKorNm': '올리패스', 'stprAmt': 3100, 'hiprAmt': 4030, 'loprAmt': 3050, 'clprAmt': 4030, 'vlm': 1118233, 'valeAmt': 4264524000, 'chngPriceAmt': 930, 'chngRate': 30.0, 'aissStckCnt': 4730285, 'mrktPriceTlam': 19063048550, 'txStopYn': 'N', 'scrtsDsVal': 'ETF'}, {'instUpdtDttm': [2025, 3, 27, 0, 0], 'itmsCdNbr': '044180', 'stckKorNm': 'KD', 'stprAmt': 679, 'hiprAmt': 828, 'loprAmt': 651, 'clprAmt': 828, 'vlm': 20645748, 'valeAmt': 16336020000, 'chngPriceAmt': 191, 'chngRate': 29.98, 'aissStckCnt': 26717799, 'mrktPriceTlam': 22122337572, 'txStopYn': 'N', 'scrtsDsVal': 'ETF'}, {'instUpdtDttm': [2025, 3, 27, 0, 0], 'itmsCdNbr': '025620', 'stckKorNm': '제이준코스메틱', 'stprAmt': 3580, 'hiprAmt': 4575, 'loprAmt': 3575, 'clprAmt': 4575, 'vlm': 1175597, 'valeAmt': 5056486000, 'chngPriceAmt': 1055, 'chngRate': 29.97, 'aissStckCnt': 4484846, 'mrktPriceTlam': 20518170450, 'txStopYn': 'N', 'scrtsDsVal': 'ETF'}, {'instUpdtDttm': [2025, 3, 27, 0, 0], 'itmsCdNbr': '011080', 'stckKorNm': '형지I&C', 'stprAmt': 1080, 'hiprAmt': 1250, 'loprAmt': 1063, 'clprAmt': 1250, 'vlm': 13803921, 'valeAmt': 16604960000, 'chngPriceAmt': 288, 'chngRate': 29.94, 'aissStckCnt': 31541686, 'mrktPriceTlam': 39427107500, 'txStopYn': 'N', 'scrtsDsVal': 'ETF'}]}
+call_selected_tool : name='get_rank' description='랭킹 데이터를 조회한다.\n:param\n    order_code(enum) : "PRICE_CHANGE_DESCENDING", "VOLUME_DESCENDING", "VALUE_DESCENDING" 중 필수로 하나 선택\n        enum에 대한 세부 설명:\n            PRICE_CHANGE_DESCENDING -> 가격이 많이 하락한 순 \n            VOLUME_DESCENDING -> 거래량이 많은 순\n            VALUE_DESCENDING -> 거래대금이 많은 순\n    limitLength(int) : 최대 몇 개 보여줄지' args_schema=<class 'langchain_core.utils.pydantic.get_rank'> func=<function get_rank at 0x11aabce50> {'list': [{'agencyUpdatedDatetime': [2025, 3, 27, 0, 0], 'itemCodeNo': '308100', 'stockKrName': '형지글로벌', 'stprAmt': 3245, 'hiprAmt': 3640, 'loprAmt': 3175, 'clprAmt': 3640, 'vlm': 190632, 'valeAmt': 674157200, 'changePriceAmount': 840, 'changeRate': 30.0, 'issuedStockCount': 6624733, 'marketPriceTlam': 24114028120, 'txStopYn': 'N', 'securitiesTypeValue': 'ETF'}, {'agencyUpdatedDatetime': [2025, 3, 27, 0, 0], 'itemCodeNo': '244460', 'stockKrName': '올리패스', 'stprAmt': 3100, 'hiprAmt': 4030, 'loprAmt': 3050, 'clprAmt': 4030, 'vlm': 1118233, 'valeAmt': 4264524000, 'changePriceAmount': 930, 'changeRate': 30.0, 'issuedStockCount': 4730285, 'marketPriceTlam': 19063048550, 'txStopYn': 'N', 'securitiesTypeValue': 'ETF'}, {'agencyUpdatedDatetime': [2025, 3, 27, 0, 0], 'itemCodeNo': '044180', 'stockKrName': 'KD', 'stprAmt': 679, 'hiprAmt': 828, 'loprAmt': 651, 'clprAmt': 828, 'vlm': 20645748, 'valeAmt': 16336020000, 'changePriceAmount': 191, 'changeRate': 29.98, 'issuedStockCount': 26717799, 'marketPriceTlam': 22122337572, 'txStopYn': 'N', 'securitiesTypeValue': 'ETF'}, {'agencyUpdatedDatetime': [2025, 3, 27, 0, 0], 'itemCodeNo': '025620', 'stockKrName': '제이준코스메틱', 'stprAmt': 3580, 'hiprAmt': 4575, 'loprAmt': 3575, 'clprAmt': 4575, 'vlm': 1175597, 'valeAmt': 5056486000, 'changePriceAmount': 1055, 'changeRate': 29.97, 'issuedStockCount': 4484846, 'marketPriceTlam': 20518170450, 'txStopYn': 'N', 'securitiesTypeValue': 'ETF'}, {'agencyUpdatedDatetime': [2025, 3, 27, 0, 0], 'itemCodeNo': '011080', 'stockKrName': '형지I&C', 'stprAmt': 1080, 'hiprAmt': 1250, 'loprAmt': 1063, 'clprAmt': 1250, 'vlm': 13803921, 'valeAmt': 16604960000, 'changePriceAmount': 288, 'changeRate': 29.94, 'issuedStockCount': 31541686, 'marketPriceTlam': 39427107500, 'txStopYn': 'N', 'securitiesTypeValue': 'ETF'}]}
 ```
 
 
@@ -541,72 +541,72 @@ def to_query_params(request: dict) -> str:
     return "&".join(f"{k}={v}" for k, v in request.items() if v is not None)
 
 @listed_stock_mcp.tool()
-def get_listed_stock_past_financial_statements(itms_cd_nbr: str, target_financial_statement: str):
+def get_listed_stock_past_financial_statements(item_code_no: str, target_financial_statement: str):
     """
     과거 재무제표를 조회한다.
     :param
-        itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930
+        item_code_no(str) : 6자리 종목코드번호 ex)005930
         target_financial_statement(str) : SALES, OPERATING_PROFIT, NET_INCOME, ASSET, LIABILITY, EQUITY 중 하나
 
     """
     return requests.get(
-        f"http://localhost:38080/listed-stock-service/listed-stock/v1/{itms_cd_nbr}/financial/statement/past/{target_financial_statement}"
+        f"http://localhost:38080/listed-stock-service/listed-stock/v1/{item_code_no}/financial/statement/past/{target_financial_statement}"
     ).json()
 
 @listed_stock_mcp.tool()
-def get_listed_stock_financial_ratio(itms_cd_nbr: str):
+def get_listed_stock_financial_ratio(item_code_no: str):
     """
     재무비율을 조회한다.
     :param
-        itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930
+        item_code_no(str) : 6자리 종목코드번호 ex)005930
 
     """
     return requests.get(
-        f"http://localhost:38080/listed-stock-service/listed-stock/v1/financial/ratio/{itms_cd_nbr}"
+        f"http://localhost:38080/listed-stock-service/listed-stock/v1/financial/ratio/{item_code_no}"
     ).json()
 
 @listed_stock_mcp.tool()
-def get_listed_stock_financial_statement(itms_cd_nbr: str):
+def get_listed_stock_financial_statement(item_code_no: str):
     """
     최신 재무제표를 조회한다.
     :param
-        itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930
+        item_code_no(str) : 6자리 종목코드번호 ex)005930
     """
     return requests.get(
-        f"http://localhost:38080/listed-stock-service/listed-stock/v1/financial/statement/latest/{itms_cd_nbr}"
+        f"http://localhost:38080/listed-stock-service/listed-stock/v1/financial/statement/latest/{item_code_no}"
     ).json()
 
 @listed_stock_mcp.tool()
-def get_listed_stock_v2(itms_cd_nbr: str):
+def get_listed_stock_v2(item_code_no: str):
     """
     상장주식 상세정보 (v2)를 조회한다.
     :param
-        itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930
+        item_code_no(str) : 6자리 종목코드번호 ex)005930
     """
     return requests.get(
-        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{itms_cd_nbr}"
+        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{item_code_no}"
     ).json()
 
 @listed_stock_mcp.tool()
-def get_listed_stock_summary_v2(itms_cd_nbr: str):
+def get_listed_stock_summary_v2(item_code_no: str):
     """
     상장주식 요약정보 (v2)를 조회한다.
     :param
-        itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930
+        item_code_no(str) : 6자리 종목코드번호 ex)005930
     """
     return requests.get(
-        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{itms_cd_nbr}/summary"
+        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{item_code_no}/summary"
     ).json()
 
 @listed_stock_mcp.tool()
-def get_latest_price(itms_cd_nbr: str):
+def get_latest_price(item_code_no: str):
     """
     최신 가격 정보를 조회한다.
     :param
-        itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930
+        item_code_no(str) : 6자리 종목코드번호 ex)005930
     """
     return requests.get(
-        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{itms_cd_nbr}/price/latest"
+        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{item_code_no}/price/latest"
     ).json()
 
 @listed_stock_mcp.tool()
@@ -620,32 +620,32 @@ def get_latest_prices():
     ).json()
 
 @listed_stock_mcp.tool()
-def get_price_difference(itms_cd_nbr: str, fromPriceBaseDt: str):
+def get_price_difference(item_code_no: str, fromPriceBaseDt: str):
     """
     fromPriceBaseDt 와 최신 가격 차이를 조회한다.
     :param
-        itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930
+        item_code_no(str) : 6자리 종목코드번호 ex)005930
         fromPriceBaseDt(str) : 'yyyy-MM-dd' 비교 대상 가격 일자(필수)
     """
     request = {"fromPriceBaseDt" : fromPriceBaseDt}
     query_string = to_query_params(request)
     return requests.get(
-        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{itms_cd_nbr}/price/difference?{query_string}"
+        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{item_code_no}/price/difference?{query_string}"
     ).json()
 
 @listed_stock_mcp.tool()
-def get_prices(itms_cd_nbr: str, priceBaseDt: str, deltaDay: int):
+def get_prices(item_code_no: str, priceBaseDt: str, deltaDay: int):
     """
     특정 종목의 가격 정보를 기간별로 조회한다.
     :param
-        itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930
+        item_code_no(str) : 6자리 종목코드번호 ex)005930
         priceBaseDt(str) : 'yyyy-MM-dd' 비교 대상 가격 일자(필수)
         deltaDay(int) :  priceBaseDt 로 부터 얼마나 과거로 갈지
     """
     request = {"priceBaseDt" : priceBaseDt, "deltaDay" : deltaDay}
     query_string = to_query_params(request)
     return requests.get(
-        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{itms_cd_nbr}/prices?{query_string}"
+        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{item_code_no}/prices?{query_string}"
     ).json()
 
 
@@ -662,72 +662,72 @@ def to_query_params(request: dict) -> str:
     return "&".join(f"{k}={v}" for k, v in request.items() if v is not None)
 
 @listed_stock_mcp.tool()
-def get_listed_stock_past_financial_statements(itms_cd_nbr: str, target_financial_statement: str):
+def get_listed_stock_past_financial_statements(item_code_no: str, target_financial_statement: str):
     """
     과거 재무제표를 조회한다.
     :param
-        itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930
+        item_code_no(str) : 6자리 종목코드번호 ex)005930
         target_financial_statement(str) : SALES, OPERATING_PROFIT, NET_INCOME, ASSET, LIABILITY, EQUITY 중 하나
 
     """
     return requests.get(
-        f"http://localhost:38080/listed-stock-service/listed-stock/v1/{itms_cd_nbr}/financial/statement/past/{target_financial_statement}"
+        f"http://localhost:38080/listed-stock-service/listed-stock/v1/{item_code_no}/financial/statement/past/{target_financial_statement}"
     ).json()
 
 @listed_stock_mcp.tool()
-def get_listed_stock_financial_ratio(itms_cd_nbr: str):
+def get_listed_stock_financial_ratio(item_code_no: str):
     """
     재무비율을 조회한다.
     :param
-        itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930
+        item_code_no(str) : 6자리 종목코드번호 ex)005930
 
     """
     return requests.get(
-        f"http://localhost:38080/listed-stock-service/listed-stock/v1/{itms_cd_nbr}/financial/ratio"
+        f"http://localhost:38080/listed-stock-service/listed-stock/v1/{item_code_no}/financial/ratio"
     ).json()
 
 @listed_stock_mcp.tool()
-def get_listed_stock_financial_statement(itms_cd_nbr: str):
+def get_listed_stock_financial_statement(item_code_no: str):
     """
     최신 재무제표를 조회한다.
     :param
-        itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930
+        item_code_no(str) : 6자리 종목코드번호 ex)005930
     """
     return requests.get(
-        f"http://localhost:38080/listed-stock-service/listed-stock/v1/{itms_cd_nbr}/financial/statement/latest"
+        f"http://localhost:38080/listed-stock-service/listed-stock/v1/{item_code_no}/financial/statement/latest"
     ).json()
 
 @listed_stock_mcp.tool()
-def get_listed_stock_v2(itms_cd_nbr: str):
+def get_listed_stock_v2(item_code_no: str):
     """
     상장주식 상세정보 (v2)를 조회한다.
     :param
-        itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930
+        item_code_no(str) : 6자리 종목코드번호 ex)005930
     """
     return requests.get(
-        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{itms_cd_nbr}"
+        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{item_code_no}"
     ).json()
 
 @listed_stock_mcp.tool()
-def get_listed_stock_summary_v2(itms_cd_nbr: str):
+def get_listed_stock_summary_v2(item_code_no: str):
     """
     상장주식 요약정보 (v2)를 조회한다.
     :param
-        itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930
+        item_code_no(str) : 6자리 종목코드번호 ex)005930
     """
     return requests.get(
-        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{itms_cd_nbr}/summary"
+        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{item_code_no}/summary"
     ).json()
 
 @listed_stock_mcp.tool()
-def get_latest_price(itms_cd_nbr: str):
+def get_latest_price(item_code_no: str):
     """
     최신 가격 정보를 조회한다.
     :param
-        itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930
+        item_code_no(str) : 6자리 종목코드번호 ex)005930
     """
     return requests.get(
-        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{itms_cd_nbr}/price/latest"
+        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{item_code_no}/price/latest"
     ).json()
 
 @listed_stock_mcp.tool()
@@ -741,32 +741,32 @@ def get_latest_prices():
     ).json()
 
 @listed_stock_mcp.tool()
-def get_price_difference(itms_cd_nbr: str, fromPriceBaseDt: str):
+def get_price_difference(item_code_no: str, fromPriceBaseDt: str):
     """
     fromPriceBaseDt 와 최신 가격 차이를 조회한다.
     :param
-        itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930
+        item_code_no(str) : 6자리 종목코드번호 ex)005930
         fromPriceBaseDt(str) : 'yyyy-MM-dd' 비교 대상 가격 일자(필수)
     """
     request = {"fromPriceBaseDt" : fromPriceBaseDt}
     query_string = to_query_params(request)
     return requests.get(
-        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{itms_cd_nbr}/price/difference?{query_string}"
+        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{item_code_no}/price/difference?{query_string}"
     ).json()
 
 @listed_stock_mcp.tool()
-def get_prices(itms_cd_nbr: str, priceBaseDt: str, deltaDay: int):
+def get_prices(item_code_no: str, priceBaseDt: str, deltaDay: int):
     """
     특정 종목의 가격 정보를 기간별로 조회한다.
     :param
-        itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930
+        item_code_no(str) : 6자리 종목코드번호 ex)005930
         priceBaseDt(str) : 'yyyy-MM-dd' 비교 대상 가격 일자(필수)
         deltaDay(int) :  priceBaseDt 로 부터 얼마나 과거로 갈지
     """
     request = {"priceBaseDt" : priceBaseDt, "deltaDay" : deltaDay}
     query_string = to_query_params(request)
     return requests.get(
-        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{itms_cd_nbr}/prices?{query_string}"
+        f"http://localhost:38080/listed-stock-service/listed-stock/v2/{item_code_no}/prices?{query_string}"
     ).json()
 
 

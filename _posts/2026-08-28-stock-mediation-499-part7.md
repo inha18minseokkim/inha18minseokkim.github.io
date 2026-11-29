@@ -83,10 +83,10 @@ ServerHttpRequest newServerHttpRequest = exchange.getRequest().mutate()
 ```
 
 ```java
-public HttpHeaders getModifiedHeaders(ServerWebExchange exchange, JsonNode kBankHeaderJson) {
+public HttpHeaders getModifiedHeaders(ServerWebExchange exchange, JsonNode commonHeaderJson) {
     HttpHeaders modifiedHeaders = new HttpHeaders();
     modifiedHeaders.putAll(exchange.getRequest().getHeaders());  // 원본 헤더 전체 복사
-    modifiedHeaders.set("Kbank-Header", kBankHeaderJson.toString());
+    modifiedHeaders.set("X-Common-Header", commonHeaderJson.toString());
     return modifiedHeaders;
 }
 ```

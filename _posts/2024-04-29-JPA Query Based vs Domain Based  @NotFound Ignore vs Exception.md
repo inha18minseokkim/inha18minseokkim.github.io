@@ -18,14 +18,14 @@ category:
 @Getter
 @Setter
 @Entity
-@Table(name = "TB_STK_MBRS_INFO")
+@Table(name = "TBL_STOCK_MEMBER_INFO")
 @NoArgsConstructor
 @SuperBuilder
 public class Member extends TimeStamp {
     @Id
     @Column(name = "cust_id")
     private String customerId;
-    @Column(name="efctv_yn")
+    @Column(name="valid_flag")
     @Enumerated(EnumType.STRING)
     private YNCode effectiveYn;
     @OneToMany(cascade = CascadeType.PERSIST)
@@ -83,16 +83,16 @@ public class Member extends TimeStamp {
 @SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name="TB_STK_NOLI_STCK_M")
+@Table(name="TBL_STOCK_UNLISTED_STOCK_MST")
 public class UnListedStock extends TimeStamp {
     @Id
-    @Column(name = "itms_cd_nbr")
+    @Column(name = "item_code_no")
     private String itemCodeNumber;
-    @Column(name = "stck_kor_nm")
+    @Column(name = "stock_kr_name")
     private String stockKoreanName;
-    @Column(name = "ovcn_ds_cd")
+    @Column(name = "overview_type_code")
     @Enumerated(EnumType.STRING)
-    private OvcnInfo ovcnDistinctionCode;
+    private OvcnInfo overviewDistinctionCode;
     @Column(name = "use_yn")
     @Enumerated(EnumType.STRING)
     private YNCode useYn;
@@ -104,7 +104,7 @@ public class UnListedStock extends TimeStamp {
     }
 
     @OneToMany
-    @JoinColumn(name="itms_cd_nbr", referencedColumnName = "itms_cd_nbr",
+    @JoinColumn(name="item_code_no", referencedColumnName = "item_code_no",
         foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
     @JsonIgnore
     private List<InterestStock> interestStocks;
@@ -141,11 +141,11 @@ public class UnListedStock extends TimeStamp {
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "TB_STK_INTE_NOLI_STCK",uniqueConstraints = {@UniqueConstraint(name= "IX_STK_INTE_NOLI_STCK_01" ,columnNames = {"cust_id","itms_cd_nbr"})})
-@SequenceGenerator(name = "sq_stk_inte_noli_stck_01", sequenceName = "sq_stk_inte_noli_stck_01", allocationSize = 1)
+@Table(name = "TBL_STOCK_INTEREST_UNLISTED_STOCK",uniqueConstraints = {@UniqueConstraint(name= "IDX_STOCK_INTEREST_UNLISTED_STOCK_01" ,columnNames = {"cust_id","item_code_no"})})
+@SequenceGenerator(name = "seq_stock_interest_unlisted_stock_01", sequenceName = "seq_stock_interest_unlisted_stock_01", allocationSize = 1)
 public class InterestStock extends TimeStamp {
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sq_stk_inte_noli_stck_01")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "seq_stock_interest_unlisted_stock_01")
     @Column(name="dat_id")
     private Long dataId;
     @ManyToOne
@@ -153,12 +153,12 @@ public class InterestStock extends TimeStamp {
             ,foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
     private Member member;
     @ManyToOne
-    @JoinColumn(name="itms_cd_nbr",referencedColumnName = "itms_cd_nbr"
+    @JoinColumn(name="item_code_no",referencedColumnName = "item_code_no"
             ,foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
     private UnListedStock unListedStock;
     @Column(name = "lnp_sqn")
     private Long lineUpSequence;
-    @Column(name = "inte_yn")
+    @Column(name = "interest_flag")
     @Enumerated(EnumType.STRING)
     private YNCode interestYn;
 

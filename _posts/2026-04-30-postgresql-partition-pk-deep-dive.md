@@ -39,7 +39,7 @@ category:
 
 ## 복합 PK로 해결은 됐는데, 조회 패턴 문제
 
-`(data_id, rgst_dt)`로 복합 PK를 잡으면 파티셔닝 제약은 해결됨. 근데 실제 애플리케이션(JPA/JDBC)에서 `findById(data_id)` 처럼 `data_id`만 조건으로 넘기면?
+`(data_id, created_date)`로 복합 PK를 잡으면 파티셔닝 제약은 해결됨. 근데 실제 애플리케이션(JPA/JDBC)에서 `findById(data_id)` 처럼 `data_id`만 조건으로 넘기면?
 
 **파티션 프루닝(Partition Pruning)이 동작하지 않음.**
 
@@ -62,27 +62,27 @@ JPA의 대리키 권장은 **일반적인 OLTP 테이블**에 맞는 황금률�
 이런 구조를 설계하면 파티셔닝 제약을 완벽하게 충족함.
 
 ```sql
-CREATE TABLE tb_gme_arcd_rnk_x (
+CREATE TABLE tbl_game_arcade_rank_log (
     data_id         BIGINT NOT NULL,
-    agrgt_base_dt   TIMESTAMP NOT NULL,
+    aggregate_base_date   TIMESTAMP NOT NULL,
     cust_id         VARCHAR(15) NOT NULL,
-    arcd_cmpg_id    BIGINT NOT NULL,
-    agrgt_rslt_score BIGINT,
-    game_rslt_rnk_val BIGINT,
-    max_rslt_rnk_val  BIGINT,
-    PRIMARY KEY (data_id, agrgt_base_dt),
-    UNIQUE (arcd_cmpg_id, agrgt_base_dt, cust_id)
-) PARTITION BY RANGE (agrgt_base_dt);
+    arcade_campaign_id    BIGINT NOT NULL,
+    aggregate_result_score BIGINT,
+    game_result_rank_value BIGINT,
+    max_result_rank_value  BIGINT,
+    PRIMARY KEY (data_id, aggregate_base_date),
+    UNIQUE (arcade_campaign_id, aggregate_base_date, cust_id)
+) PARTITION BY RANGE (aggregate_base_date);
 ```
 
 | 제약조건 | 파티션 키 포함 여부 |
 |---|---|
-| PK (data_id, agrgt_base_dt) | ✅ |
-| UK (arcd_cmpg_id, agrgt_base_dt, cust_id) | ✅ |
+| PK (data_id, aggregate_base_date) | ✅ |
+| UK (arcade_campaign_id, aggregate_base_date, cust_id) | ✅ |
 
 모든 유니크 제약조건이 파티션 키를 포함하니까 생성 에러 없음. "특정 캠페인 + 기준일 + 고객은 집계 결과가 하나여야 한다"는 비즈니스 룰도 UK로 깔끔하게 방어됨.
 
-다만 이 설계가 제대로 동작하려면 조회 쿼리에 **무조건 `agrgt_base_dt` 조건이 같이 와야 함**. 다행히 "이번 달 내 랭킹", "특정 날짜 랭킹"같은 쿼리 패턴이 자연스럽게 날짜를 포함하니까 이 테이블은 맞아 떨어짐.
+다만 이 설계가 제대로 동작하려면 조회 쿼리에 **무조건 `aggregate_base_date` 조건이 같이 와야 함**. 다행히 "이번 달 내 랭킹", "특정 날짜 랭킹"같은 쿼리 패턴이 자연스럽게 날짜를 포함하니까 이 테이블은 맞아 떨어짐.
 
 ## 결론: 어떤 테이블에 파티셔닝을 쓸 것인가
 

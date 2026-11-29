@@ -16,187 +16,187 @@ category:
 ```sql
 				SELECT   
                 a.baseDt /*기준일자*/
-            , a.itmsCdNbr /*종목코드번호*/
-            , CASE WHEN a.dmdFrcsStartYn = '3' THEN 'Y' ELSE 'N' END AS dmdFrcsStartYn /*수요예측시작여부*/
-            , CASE WHEN a.sbscStartYn = '1' THEN 'Y' ELSE 'N' END AS sbscStartYn /*청약시작여부*/
-            , CASE WHEN a.stckLstnYn = '2' THEN 'Y' ELSE 'N' END AS stckLstnYn /*주식상장여부*/
-            , a.intnlScrtsDstgNbr /*국제증권식별번호*/
-            , a.stckKorNm /*주식한글명*/
-            , a.stckMrktDsCd /*주식시장구분코드*/
-            , a.inpStsVal /*입력상태값*/
-            , a.inpStsChngDt /*입력상태변경일자*/
-            , a.dmdFrcsStartDt /*수요예측시작일자*/
-            , a.dmdFrcsEndDt /*수요예측종료일자*/
-            , a.sbscStartDt /*청약시작일자*/
-            , a.sbscClsgDt /*청약마감일자*/
-            , a.pymDt /*납입일자*/
-            , a.drbcDt /*환불일자*/
-            , a.stckLstnDt /*주식상장일자*/
-            , a.lwenScdlPbofAmt /*하단예정공모금액*/
-            , a.tppoScdlPbofAmt /*상단예정공모금액*/
-            , a.cnfmPbofAmt /*확정공모금액*/
-            , a.pbofStckCnt /*공모주식건수*/
-            , a.sbscRvlrRt /*청약경쟁율*/
-            , a.rprsSpicComNm /*대표주관회사명*/
-            , a.jointSpicComNm /*공동주관회사명*/
-            , a.rbpeComNm /*인수회사명*/
-            , a.fssRcipNbr /*금감원접수번호*/
-            , a.stckFaceAmt /*주식액면금액*/
-            , a.aissGnrlStckCnt /*기발행일반주식건수*/
-            , a.aissPrtyStckCnt /*기발행우선주식건수*/
-            , a.nmnRrtProxyInstNm /*명의개서대행기관명*/
-            , a.dmdFrcsRvlrRt /*수요예측경쟁율*/
-            , a.oblgDfpnAplctRate /*의무확약신청비율*/
-            , a.sbscMaxDt /*청약최대일자*/
+            , a.itemCodeNo /*종목코드번호*/
+            , CASE WHEN a.demandForecastStartFlag = '3' THEN 'Y' ELSE 'N' END AS demandForecastStartFlag /*수요예측시작여부*/
+            , CASE WHEN a.subscriptionStartFlag = '1' THEN 'Y' ELSE 'N' END AS subscriptionStartFlag /*청약시작여부*/
+            , CASE WHEN a.stockListingFlag = '2' THEN 'Y' ELSE 'N' END AS stockListingFlag /*주식상장여부*/
+            , a.intlSecuritiesIdentNo /*국제증권식별번호*/
+            , a.stockKrName /*주식한글명*/
+            , a.stockMarketTypeCode /*주식시장구분코드*/
+            , a.inputStatusValue /*입력상태값*/
+            , a.inputStatusChangeDate /*입력상태변경일자*/
+            , a.demandForecastStartDate /*수요예측시작일자*/
+            , a.demandForecastEndDate /*수요예측종료일자*/
+            , a.subscriptionStartDate /*청약시작일자*/
+            , a.subscriptionClosingDate /*청약마감일자*/
+            , a.paymentDate /*납입일자*/
+            , a.refundDate /*환불일자*/
+            , a.stockListingDate /*주식상장일자*/
+            , a.lowerPlannedOfferingAmount /*하단예정공모금액*/
+            , a.upperPlannedOfferingAmount /*상단예정공모금액*/
+            , a.confirmedOfferingAmount /*확정공모금액*/
+            , a.offeringStockCount /*공모주식건수*/
+            , a.subscriptionCompetitionRatio /*청약경쟁율*/
+            , a.leadUnderwriterCompanyName /*대표주관회사명*/
+            , a.jointUnderwriterCompanyName /*공동주관회사명*/
+            , a.acquirerCompanyName /*인수회사명*/
+            , a.regulatorReceiptNo /*금감원접수번호*/
+            , a.stockFaceAmount /*주식액면금액*/
+            , a.issuedCommonStockCount /*기발행일반주식건수*/
+            , a.issuedPreferredStockCount /*기발행우선주식건수*/
+            , a.registrarTransferProxyAgencyName /*명의개서대행기관명*/
+            , a.demandForecastCompetitionRatio /*수요예측경쟁율*/
+            , a.mandatoryLockupApplyRate /*의무확약신청비율*/
+            , a.subscriptionMaxDate /*청약최대일자*/
         FROM ( SELECT  row_number over as rownum, a.* 
                 FROM (
                         /* #### Original SQL [[ ################# */
                         SELECT  A.baseDt /*기준일자*/
-                            , A.ITMS_CD_NBR           AS itmsCdNbr /*종목코드번호*/
-                            , A.dmdFrcsStartYn        AS dmdFrcsStartYn /*수요예측시작여부*/
-                            , A.sbscStartYn           AS sbscStartYn /*청약시작여부*/
-                            , A.stckLstnYn            AS stckLstnYn /*주식상장여부*/
-                            , A.INTNL_SCRTS_DSTG_NBR  AS intnlScrtsDstgNbr /*국제증권식별번호*/
-                            , A.STCK_KOR_NM           AS stckKorNm /*주식한글명*/
-                            , A.STCK_MRKT_DS_CD       AS stckMrktDsCd /*주식시장구분코드*/
-                            , A.INP_STS_VAL           AS inpStsVal /*입력상태값*/
-                            , A.INP_STS_CHNG_DT       AS inpStsChngDt /*입력상태변경일자*/
-                            , A.DMD_FRCS_START_DT     AS dmdFrcsStartDt /*수요예측시작일자*/
-                            , A.DMD_FRCS_END_DT       AS dmdFrcsEndDt /*수요예측종료일자*/
-                            , A.SBSC_START_DT         AS sbscStartDt /*청약시작일자*/
-                            , A.SBSC_CLSG_DT          AS sbscClsgDt /*청약마감일자*/
-                            , A.PYM_DT                AS pymDt /*납입일자*/
-                            , A.DRBC_DT               AS drbcDt /*환불일자*/
-                            , A.STCK_LSTN_DT          AS stckLstnDt /*주식상장일자*/
-                            , A.LWEN_SCDL_PBOF_AMT    AS lwenScdlPbofAmt /*하단예정공모금액*/
-                            , A.TPPO_SCDL_PBOF_AMT    AS tppoScdlPbofAmt /*상단예정공모금액*/
-                            , A.CNFM_PBOF_AMT         AS cnfmPbofAmt /*확정공모금액*/
-                            , A.PBOF_STCK_CNT         AS pbofStckCnt /*공모주식건수*/
-                            , A.SBSC_RVLR_RT          AS sbscRvlrRt /*청약경쟁율*/
-                            , A.RPRS_SPIC_COM_NM      AS rprsSpicComNm /*대표주관회사명*/
-                            , A.JOINT_SPIC_COM_NM     AS jointSpicComNm /*공동주관회사명*/
-                            , A.RBPE_COM_NM           AS rbpeComNm /*인수회사명*/
-                            , A.FSS_RCIP_NBR          AS fssRcipNbr /*금감원접수번호*/
-                            , A.STCK_FACE_AMT         AS stckFaceAmt /*주식액면금액*/
-                            , A.AISS_GNRL_STCK_CNT    AS aissGnrlStckCnt /*기발행일반주식건수*/
-                            , A.AISS_PRTY_STCK_CNT    AS aissPrtyStckCnt /*기발행우선주식건수*/
-                            , A.NMN_RRT_PROXY_INST_NM AS nmnRrtProxyInstNm /*명의개서대행기관명*/
-                            , A.DMD_FRCS_RVLR_RT      AS dmdFrcsRvlrRt /*수요예측경쟁율*/
-                            , A.OBLG_DFPN_APLCT_RATE  AS oblgDfpnAplctRate /*의무확약신청비율*/
+                            , A.ITEM_CODE_NO           AS itemCodeNo /*종목코드번호*/
+                            , A.demandForecastStartFlag        AS demandForecastStartFlag /*수요예측시작여부*/
+                            , A.subscriptionStartFlag           AS subscriptionStartFlag /*청약시작여부*/
+                            , A.stockListingFlag            AS stockListingFlag /*주식상장여부*/
+                            , A.INTL_SECURITIES_IDENT_NO  AS intlSecuritiesIdentNo /*국제증권식별번호*/
+                            , A.STOCK_KR_NAME           AS stockKrName /*주식한글명*/
+                            , A.STOCK_MARKET_TYPE_CODE       AS stockMarketTypeCode /*주식시장구분코드*/
+                            , A.INPUT_STATUS_VALUE           AS inputStatusValue /*입력상태값*/
+                            , A.INPUT_STATUS_CHANGE_DATE       AS inputStatusChangeDate /*입력상태변경일자*/
+                            , A.DEMAND_FORECAST_START_DATE     AS demandForecastStartDate /*수요예측시작일자*/
+                            , A.DEMAND_FORECAST_END_DATE       AS demandForecastEndDate /*수요예측종료일자*/
+                            , A.SUBSCRIPTION_START_DATE         AS subscriptionStartDate /*청약시작일자*/
+                            , A.SUBSCRIPTION_CLOSING_DATE          AS subscriptionClosingDate /*청약마감일자*/
+                            , A.PAYMENT_DATE                AS paymentDate /*납입일자*/
+                            , A.REFUND_DATE               AS refundDate /*환불일자*/
+                            , A.STOCK_LISTING_DATE          AS stockListingDate /*주식상장일자*/
+                            , A.LOWER_PLANNED_OFFERING_AMOUNT    AS lowerPlannedOfferingAmount /*하단예정공모금액*/
+                            , A.UPPER_PLANNED_OFFERING_AMOUNT    AS upperPlannedOfferingAmount /*상단예정공모금액*/
+                            , A.CONFIRMED_OFFERING_AMOUNT         AS confirmedOfferingAmount /*확정공모금액*/
+                            , A.OFFERING_STOCK_COUNT         AS offeringStockCount /*공모주식건수*/
+                            , A.SUBSCRIPTION_COMPETITION_RATIO          AS subscriptionCompetitionRatio /*청약경쟁율*/
+                            , A.LEAD_UNDERWRITER_COMPANY_NAME      AS leadUnderwriterCompanyName /*대표주관회사명*/
+                            , A.JOINT_UNDERWRITER_COMPANY_NAME     AS jointUnderwriterCompanyName /*공동주관회사명*/
+                            , A.ACQUIRER_COMPANY_NAME           AS acquirerCompanyName /*인수회사명*/
+                            , A.REGULATOR_RECEIPT_NO          AS regulatorReceiptNo /*금감원접수번호*/
+                            , A.STOCK_FACE_AMOUNT         AS stockFaceAmount /*주식액면금액*/
+                            , A.ISSUED_COMMON_STOCK_COUNT    AS issuedCommonStockCount /*기발행일반주식건수*/
+                            , A.ISSUED_PREFERRED_STOCK_COUNT    AS issuedPreferredStockCount /*기발행우선주식건수*/
+                            , A.REGISTRAR_TRANSFER_PROXY_AGENCY_NAME AS registrarTransferProxyAgencyName /*명의개서대행기관명*/
+                            , A.DEMAND_FORECAST_COMPETITION_RATIO      AS demandForecastCompetitionRatio /*수요예측경쟁율*/
+                            , A.MANDATORY_LOCKUP_APPLY_RATE  AS mandatoryLockupApplyRate /*의무확약신청비율*/
                             ,(SELECT MAX(SCA.MAX_DT) 
-                                FROM (SELECT  MAX(DMD_FRCS_START_DT) AS MAX_DT
-                                        FROM  TB_STK_PBOF_SBSC_INFO_X 
-                                        WHERE  DMD_FRCS_START_DT > TO_CHAR(NOW,'YYYYMMDD')
-                                        AND  INP_STS_VAL  <> 'D'
+                                FROM (SELECT  MAX(DEMAND_FORECAST_START_DATE) AS MAX_DT
+                                        FROM  TBL_STOCK_OFFERING_SUBSCRIPTION_INFO_LOG 
+                                        WHERE  DEMAND_FORECAST_START_DATE > TO_CHAR(NOW,'YYYYMMDD')
+                                        AND  INPUT_STATUS_VALUE  <> 'D'
                                         UNION  ALL
-                                        SELECT  MAX(SBSC_START_DT)  AS MAX_DT
-                                        FROM  TB_STK_PBOF_SBSC_INFO_X 
-                                        WHERE  SBSC_START_DT > TO_CHAR(NOW,'YYYYMMDD')
-                                        AND  INP_STS_VAL  <> 'D'
+                                        SELECT  MAX(SUBSCRIPTION_START_DATE)  AS MAX_DT
+                                        FROM  TBL_STOCK_OFFERING_SUBSCRIPTION_INFO_LOG 
+                                        WHERE  SUBSCRIPTION_START_DATE > TO_CHAR(NOW,'YYYYMMDD')
+                                        AND  INPUT_STATUS_VALUE  <> 'D'
                                         UNION  ALL
-                                        SELECT  MAX(STCK_LSTN_DT)  AS MAX_DT
-                                        FROM  TB_STK_PBOF_SBSC_INFO_X 
-                                        WHERE  STCK_LSTN_DT > TO_CHAR(NOW,'YYYYMMDD')
-                                        AND  INP_STS_VAL <> 'D' ) SCA) AS sbscMaxDt
+                                        SELECT  MAX(STOCK_LISTING_DATE)  AS MAX_DT
+                                        FROM  TBL_STOCK_OFFERING_SUBSCRIPTION_INFO_LOG 
+                                        WHERE  STOCK_LISTING_DATE > TO_CHAR(NOW,'YYYYMMDD')
+                                        AND  INPUT_STATUS_VALUE <> 'D' ) SCA) AS subscriptionMaxDate
                         FROM (SELECT  A.BASE_DT AS baseDt
-                                    ,(CASE WHEN A.BASE_DT = B.DMD_FRCS_START_DT THEN '3'
+                                    ,(CASE WHEN A.BASE_DT = B.DEMAND_FORECAST_START_DATE THEN '3'
                                             ELSE 'N'
-                                            END ) AS dmdFrcsStartYn
-                                    , 'N'     AS sbscStartYn
-                                    , 'N'     AS stckLstnYn
+                                            END ) AS demandForecastStartFlag
+                                    , 'N'     AS subscriptionStartFlag
+                                    , 'N'     AS stockListingFlag
                                     , B.*
                                 FROM (SELECT  TO_CHAR(A.DATE, 'YYYYMMDD') AS BASE_DT
                                         FROM (( WITH date_series AS (
-                                                SELECT DATE(GENERATE_SERIES(TO_DATE(#{inqStartDt}, 'YYYYMMDD'),TO_DATE(#{inqEndDt}, 'YYYYMMDD'), '1 days')))
+                                                SELECT DATE(GENERATE_SERIES(TO_DATE(#{inquiryStartDate}, 'YYYYMMDD'),TO_DATE(#{inquiryEndDate}, 'YYYYMMDD'), '1 days')))
                                                 SELECT  DATE 
                                                 FROM  date_series )) A) A
-                                    , TB_STK_PBOF_SBSC_INFO_X B
-                                WHERE  A.BASE_DT = B.DMD_FRCS_START_DT
+                                    , TBL_STOCK_OFFERING_SUBSCRIPTION_INFO_LOG B
+                                WHERE  A.BASE_DT = B.DEMAND_FORECAST_START_DATE
                                 UNION ALL
                                 SELECT  A.BASE_DT AS baseDt
-                                    , 'N'   AS dmdFrcsStartYn
-                                    ,(CASE WHEN A.BASE_DT = B.SBSC_START_DT THEN '1'
+                                    , 'N'   AS demandForecastStartFlag
+                                    ,(CASE WHEN A.BASE_DT = B.SUBSCRIPTION_START_DATE THEN '1'
                                             ELSE 'N'
-                                            END ) AS sbscStartYn
-                                    , 'N'     AS stckLstnYn
+                                            END ) AS subscriptionStartFlag
+                                    , 'N'     AS stockListingFlag
                                     , B.*
                                 FROM (SELECT  TO_CHAR(A.DATE, 'YYYYMMDD') AS BASE_DT
                                         FROM (( WITH date_series AS (
-                                                SELECT DATE(GENERATE_SERIES(TO_DATE(#{inqStartDt}, 'YYYYMMDD'),TO_DATE(#{inqEndDt}, 'YYYYMMDD'), '1 days')))
+                                                SELECT DATE(GENERATE_SERIES(TO_DATE(#{inquiryStartDate}, 'YYYYMMDD'),TO_DATE(#{inquiryEndDate}, 'YYYYMMDD'), '1 days')))
                                                 SELECT  DATE 
                                                 FROM  date_series )) A) A
-                                    , TB_STK_PBOF_SBSC_INFO_X B
-                                WHERE  A.BASE_DT = B.SBSC_START_DT
+                                    , TBL_STOCK_OFFERING_SUBSCRIPTION_INFO_LOG B
+                                WHERE  A.BASE_DT = B.SUBSCRIPTION_START_DATE
                                 UNION ALL
                                 SELECT  A.BASE_DT AS baseDt
-                                    , 'N'     AS dmdFrcsStartYn
-                                    , 'N'     AS sbscStartYn
-                                    ,( CASE WHEN A.BASE_DT = B.STCK_LSTN_DT THEN '2'
+                                    , 'N'     AS demandForecastStartFlag
+                                    , 'N'     AS subscriptionStartFlag
+                                    ,( CASE WHEN A.BASE_DT = B.STOCK_LISTING_DATE THEN '2'
                                             ELSE 'N'
-                                            END ) AS stckLstnYn
+                                            END ) AS stockListingFlag
                                     , B.*
                                 FROM (SELECT  TO_CHAR(A.DATE, 'YYYYMMDD') AS BASE_DT
                                         FROM (( WITH date_series AS (
-                                                SELECT DATE(GENERATE_SERIES(TO_DATE(#{inqStartDt}, 'YYYYMMDD'),TO_DATE(#{inqEndDt}, 'YYYYMMDD'), '1 days')))
+                                                SELECT DATE(GENERATE_SERIES(TO_DATE(#{inquiryStartDate}, 'YYYYMMDD'),TO_DATE(#{inquiryEndDate}, 'YYYYMMDD'), '1 days')))
                                                 SELECT  DATE 
                                                 FROM  date_series )) A) A
-                                    , TB_STK_PBOF_SBSC_INFO_X B
-                                WHERE  A.BASE_DT = B.STCK_LSTN_DT ) A
-                        ORDER BY baseDt ASC, sbscStartYn ASC, stckLstnYn ASC, dmdFrcsStartYn ASC, dmdFrcsRvlrRt DESC, stckKorNm ASC, itmsCdNbr ASC
+                                    , TBL_STOCK_OFFERING_SUBSCRIPTION_INFO_LOG B
+                                WHERE  A.BASE_DT = B.STOCK_LISTING_DATE ) A
+                        ORDER BY baseDt ASC, subscriptionStartFlag ASC, stockListingFlag ASC, demandForecastStartFlag ASC, demandForecastCompetitionRatio DESC, stockKrName ASC, itemCodeNo ASC
                         /* #### Original SQL ]] ################# */) a
             WHERE (
                 (
                 baseDt = #{baseDtNextKey}
-                AND sbscStartYn =
-                    CASE WHEN #{sbscStartYnNextKey} = 'Y' THEN '1'
-                    WHEN #{sbscStartYnNextKey} = 'N' THEN 'N' ELSE '' END
-                AND stckLstnYn =
-                    CASE WHEN #{stckLstnYnNextKey} = 'Y' THEN '2'
-                    WHEN #{stckLstnYnNextKey} = 'N' THEN 'N' ELSE '' END
-                AND dmdFrcsStartYn =
-                    CASE WHEN #{dmdFrcsStartYnNextKey} = 'Y' THEN '3'
-                    WHEN #{dmdFrcsStartYnNextKey} = 'N' THEN 'N' ELSE '' END
-                AND dmdFrcsRvlrRt = #{dmdFrcsRvlrRtNextKey}
-                AND stckKorNm > #{stckKorNmNextKey}
+                AND subscriptionStartFlag =
+                    CASE WHEN #{subscriptionStartFlagNextKey} = 'Y' THEN '1'
+                    WHEN #{subscriptionStartFlagNextKey} = 'N' THEN 'N' ELSE '' END
+                AND stockListingFlag =
+                    CASE WHEN #{stockListingFlagNextKey} = 'Y' THEN '2'
+                    WHEN #{stockListingFlagNextKey} = 'N' THEN 'N' ELSE '' END
+                AND demandForecastStartFlag =
+                    CASE WHEN #{demandForecastStartFlagNextKey} = 'Y' THEN '3'
+                    WHEN #{demandForecastStartFlagNextKey} = 'N' THEN 'N' ELSE '' END
+                AND demandForecastCompetitionRatio = #{demandForecastCompetitionRatioNextKey}
+                AND stockKrName > #{stockKrNameNextKey}
                 )
                 OR (
                     baseDt = #{baseDtNextKey}
-                    AND sbscStartYn =
-                        CASE WHEN #{sbscStartYnNextKey} = 'Y' THEN '1'
-                        WHEN #{sbscStartYnNextKey} = 'N' THEN 'N' ELSE '' END
-                    AND stckLstnYn =
-                        CASE WHEN #{stckLstnYnNextKey} = 'Y' THEN '2'
-                        WHEN #{stckLstnYnNextKey} = 'N' THEN 'N' ELSE '' END
-                    AND dmdFrcsStartYn =
-                        CASE WHEN #{dmdFrcsStartYnNextKey} = 'Y' THEN '3'
-                        WHEN #{dmdFrcsStartYnNextKey} = 'N' THEN 'N' ELSE '' END
-                    AND dmdFrcsRvlrRt < #{dmdFrcsRvlrRtNextKey}
+                    AND subscriptionStartFlag =
+                        CASE WHEN #{subscriptionStartFlagNextKey} = 'Y' THEN '1'
+                        WHEN #{subscriptionStartFlagNextKey} = 'N' THEN 'N' ELSE '' END
+                    AND stockListingFlag =
+                        CASE WHEN #{stockListingFlagNextKey} = 'Y' THEN '2'
+                        WHEN #{stockListingFlagNextKey} = 'N' THEN 'N' ELSE '' END
+                    AND demandForecastStartFlag =
+                        CASE WHEN #{demandForecastStartFlagNextKey} = 'Y' THEN '3'
+                        WHEN #{demandForecastStartFlagNextKey} = 'N' THEN 'N' ELSE '' END
+                    AND demandForecastCompetitionRatio < #{demandForecastCompetitionRatioNextKey}
                 )
                 OR (
                     baseDt = #{baseDtNextKey}
-                    AND sbscStartYn =
-                        CASE WHEN #{sbscStartYnNextKey} = 'Y' THEN '1'
-                        WHEN #{sbscStartYnNextKey} = 'N' THEN 'N' ELSE '' END
-                    AND stckLstnYn = CASE
-                        WHEN #{stckLstnYnNextKey} = 'Y' THEN '2'
-                        WHEN #{stckLstnYnNextKey} = 'N' THEN 'N' ELSE '' END
-                    AND dmdFrcsStartYn > CASE
-                        WHEN #{dmdFrcsStartYnNextKey} = 'Y' THEN '3'
-                        WHEN #{dmdFrcsStartYnNextKey} = 'N' THEN 'N' ELSE '' END
+                    AND subscriptionStartFlag =
+                        CASE WHEN #{subscriptionStartFlagNextKey} = 'Y' THEN '1'
+                        WHEN #{subscriptionStartFlagNextKey} = 'N' THEN 'N' ELSE '' END
+                    AND stockListingFlag = CASE
+                        WHEN #{stockListingFlagNextKey} = 'Y' THEN '2'
+                        WHEN #{stockListingFlagNextKey} = 'N' THEN 'N' ELSE '' END
+                    AND demandForecastStartFlag > CASE
+                        WHEN #{demandForecastStartFlagNextKey} = 'Y' THEN '3'
+                        WHEN #{demandForecastStartFlagNextKey} = 'N' THEN 'N' ELSE '' END
                 )
                 OR (
                     baseDt = #{baseDtNextKey}
-                    AND sbscStartYn = CASE
-                        WHEN #{sbscStartYnNextKey} = 'Y' THEN '1'
-                        WHEN #{sbscStartYnNextKey} = 'N' THEN 'N' ELSE '' END
-                    AND stckLstnYn > CASE
-                        WHEN #{stckLstnYnNextKey} = 'Y' THEN '2'
-                        WHEN #{stckLstnYnNextKey} = 'N' THEN 'N' ELSE '' END
+                    AND subscriptionStartFlag = CASE
+                        WHEN #{subscriptionStartFlagNextKey} = 'Y' THEN '1'
+                        WHEN #{subscriptionStartFlagNextKey} = 'N' THEN 'N' ELSE '' END
+                    AND stockListingFlag > CASE
+                        WHEN #{stockListingFlagNextKey} = 'Y' THEN '2'
+                        WHEN #{stockListingFlagNextKey} = 'N' THEN 'N' ELSE '' END
                 )
                 OR ( baseDt = #{baseDtNextKey}
-                    AND sbscStartYn > CASE
-                        WHEN #{sbscStartYnNextKey} = 'Y' THEN '1'
-                        WHEN #{sbscStartYnNextKey} = 'N' THEN 'N' ELSE '' END
+                    AND subscriptionStartFlag > CASE
+                        WHEN #{subscriptionStartFlagNextKey} = 'Y' THEN '1'
+                        WHEN #{subscriptionStartFlagNextKey} = 'N' THEN 'N' ELSE '' END
                 )
                 OR ( baseDt > #{baseDtNextKey} )
                 )
@@ -210,7 +210,7 @@ category:
 크게 세 파트로 나뉘는 것 같음
 1. 단순 데이터 조회 부분(엔티티의 고유 값)
 2. 각 일자마다 해당하는 종목
-  - 그러니깐 inqStartDt ~ inqEndDt 사이에 
+  - 그러니깐 inquiryStartDate ~ inquiryEndDate 사이에 
   1. 수요예측시작일인 종목
   2. 청약시작일인 종목
   3. 상장일인 종목
@@ -259,20 +259,20 @@ category:
   - 위 쿼리에서 스칼라 값으로 모든 로우에 들어가있음
 
 ```sql
-SELECT  MAX(DMD_FRCS_START_DT) AS MAX_DT
-FROM  TB_STK_PBOF_SBSC_INFO_X
-WHERE  DMD_FRCS_START_DT > TO_CHAR(NOW,'YYYYMMDD')
-AND  INP_STS_VAL  <> 'D'
+SELECT  MAX(DEMAND_FORECAST_START_DATE) AS MAX_DT
+FROM  TBL_STOCK_OFFERING_SUBSCRIPTION_INFO_LOG
+WHERE  DEMAND_FORECAST_START_DATE > TO_CHAR(NOW,'YYYYMMDD')
+AND  INPUT_STATUS_VALUE  <> 'D'
 UNION  ALL
-SELECT  MAX(SBSC_START_DT)  AS MAX_DT
-FROM  TB_STK_PBOF_SBSC_INFO_X
-WHERE  SBSC_START_DT > TO_CHAR(NOW,'YYYYMMDD')
-AND  INP_STS_VAL  <> 'D'
+SELECT  MAX(SUBSCRIPTION_START_DATE)  AS MAX_DT
+FROM  TBL_STOCK_OFFERING_SUBSCRIPTION_INFO_LOG
+WHERE  SUBSCRIPTION_START_DATE > TO_CHAR(NOW,'YYYYMMDD')
+AND  INPUT_STATUS_VALUE  <> 'D'
 UNION  ALL
-SELECT  MAX(STCK_LSTN_DT)  AS MAX_DT
-FROM  TB_STK_PBOF_SBSC_INFO_X
-WHERE  STCK_LSTN_DT > TO_CHAR(NOW,'YYYYMMDD')
-AND  INP_STS_VAL <> 'D'
+SELECT  MAX(STOCK_LISTING_DATE)  AS MAX_DT
+FROM  TBL_STOCK_OFFERING_SUBSCRIPTION_INFO_LOG
+WHERE  STOCK_LISTING_DATE > TO_CHAR(NOW,'YYYYMMDD')
+AND  INPUT_STATUS_VALUE <> 'D'
 ```
 
 

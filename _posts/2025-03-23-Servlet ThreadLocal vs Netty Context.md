@@ -137,7 +137,7 @@ public interface ServerWebExchange {
 ```java
 @Component
 @Slf4j
-class KbankHeaderToContextFilter : WebFilter {
+class CommonHeaderToContextFilter : WebFilter {
     private var log = logger()
     override fun filter(exchange: ServerWebExchange, chain: WebFilterChain): Mono<Void> {
         return chain.filter(exchange)

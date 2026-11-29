@@ -12,27 +12,27 @@ category:
 
 
 ```java
-INSERT INTO tb_stk_ovrs_stck_m (
-            tckr_id, stck_eng_nm, stck_kor_nm, stck_conc_nm, 
-            exch_cd_val, mrkt_cd, lstn_dt, exad_yn, efctv_yn, 
-            rgst_id, rgst_guid_id, rgst_dttm, amnn_id, amnn_guid_id, amnn_dttm
+INSERT INTO tbl_stock_overseas_stock_mst (
+            tckr_id, stock_en_name, stock_kr_name, stock_short_name, 
+            exchange_code_value, market_code, listing_date, exad_yn, valid_flag, 
+            created_id, created_guid_id, created_datetime, modified_id, modified_guid_id, modified_datetime
         ) VALUES (
-            %(tckr_id)s, %(stck_eng_nm)s, %(stck_kor_nm)s, %(stck_conc_nm)s, 
-            %(exch_cd_val)s, %(mrkt_cd)s, %(lstn_dt)s, %(exad_yn)s, %(efctv_yn)s, 
-            %(rgst_id)s, %(rgst_guid_id)s, %(rgst_dttm)s, %(amnn_id)s, %(amnn_guid_id)s, %(amnn_dttm)s
+            %(tckr_id)s, %(stock_en_name)s, %(stock_kr_name)s, %(stock_short_name)s, 
+            %(exchange_code_value)s, %(market_code)s, %(listing_date)s, %(exad_yn)s, %(valid_flag)s, 
+            %(created_id)s, %(created_guid_id)s, %(created_datetime)s, %(modified_id)s, %(modified_guid_id)s, %(modified_datetime)s
         ) ON CONFLICT (tckr_id) 
         DO UPDATE SET 
-            stck_eng_nm = EXCLUDED.stck_eng_nm,
-            stck_kor_nm = EXCLUDED.stck_kor_nm,
-            stck_conc_nm = EXCLUDED.stck_conc_nm,
-            exch_cd_val = EXCLUDED.exch_cd_val,
-            mrkt_cd = EXCLUDED.mrkt_cd,
-            lstn_dt = EXCLUDED.lstn_dt,
+            stock_en_name = EXCLUDED.stock_en_name,
+            stock_kr_name = EXCLUDED.stock_kr_name,
+            stock_short_name = EXCLUDED.stock_short_name,
+            exchange_code_value = EXCLUDED.exchange_code_value,
+            market_code = EXCLUDED.market_code,
+            listing_date = EXCLUDED.listing_date,
             exad_yn = EXCLUDED.exad_yn,
-            efctv_yn = EXCLUDED.efctv_yn,
-            amnn_id = EXCLUDED.amnn_id,
-            amnn_guid_id = EXCLUDED.amnn_guid_id,
-            amnn_dttm = EXCLUDED.amnn_dttm;
+            valid_flag = EXCLUDED.valid_flag,
+            modified_id = EXCLUDED.modified_id,
+            modified_guid_id = EXCLUDED.modified_guid_id,
+            modified_datetime = EXCLUDED.modified_datetime;
 ```
 
 Spring jdbc 대신 Python psycopg2를 사용해서 upsert 방식을 사용중인 경우가 있음.

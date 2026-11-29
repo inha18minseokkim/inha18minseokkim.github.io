@@ -51,7 +51,7 @@ public class PriceReader {
 										.stream()
 										.collect(//List<PriceResult> -> Map<String,PriceResult> 변환
 											Collectors.groupingBy(
-												Price::getItmsCdNbr,
+												Price::getItemCodeNo,
 												PriceResult::toResult)
 			).map(it -> { //반환하기 전에 메모리에 저장해
 				latestPrices.set("latestPrice",it);

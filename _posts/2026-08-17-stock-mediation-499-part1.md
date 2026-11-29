@@ -34,7 +34,7 @@ stock-mediation이 downstream 서비스들을 호출할 때 `499 connection prem
 - 기존: Reactor Netty 기본 전역 풀 사용 (커스터마이징 전혀 없음)
 - 변경: `ConnectionProvider.builder("stock-mediation-http")`로 명시적 풀을 만들고, `maxIdleTime(20s)` + `evictInBackground(30s)` 적용. 다운스트림이 끊기 전에 클라이언트가 먼저 idle 커넥션을 정리하도록.
 
-`WebClientManager.kt`에는 GET 계열 6개 메서드(`get`, `getWithoutKbankContext`, `getListWithoutKbankContext`, `getList`, `getFlux`, `getFluxWithoutKbankContext`)에 `PrematureCloseException` 전용 1회 재시도(`retryWhen`)를 추가했다. POST/PUT은 non-idempotent라 제외.
+`WebClientManager.kt`에는 GET 계열 6개 메서드(`get`, `getWithoutCommonContext`, `getListWithoutCommonContext`, `getList`, `getFlux`, `getFluxWithoutCommonContext`)에 `PrematureCloseException` 전용 1회 재시도(`retryWhen`)를 추가했다. POST/PUT은 non-idempotent라 제외.
 
 ```kotlin
 // WebClientManager.kt — GET 계열 공통 패턴 (단순화)

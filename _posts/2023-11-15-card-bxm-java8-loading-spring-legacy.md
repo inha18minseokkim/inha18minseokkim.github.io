@@ -87,7 +87,7 @@ public class FileClassLoader extends ClassLoader {
 final File f = new File(BGamCmtnHistMgmt.class.getProtectionDomain().getCodeSource().getLocation().getPath());
 FileClassLoader fileClassLoader = new FileClassLoader(f.getPath());
 //해당 문제의 클래스 파일 로딩
-Class<?> a = fileClassLoader.findClass("kbank.cd.gam.business.Test");
+Class<?> a = fileClassLoader.findClass("com.example.business.Test");
 //타입 생성자를 가져와 호출
 Object aaa = a.getConstructor().newInstance();
 //메서드 정보 가져옴

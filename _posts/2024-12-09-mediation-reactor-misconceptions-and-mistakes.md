@@ -49,13 +49,13 @@ public class CurrentRequestHeadersInterceptor implements RequestInterceptor {
 		ServletRequestAttributes requestAttributes = (ServletRequesAttributes)RequestContextHolder.getRequestAttributes();
 		HttpServletRequest request = requestAttributes.getRequest();
 			requestTemplate.header("Log-level",request.getHeader("Log-level"));
-			requestTemplate.header("rcvSrvcCd",request.getHeader("rcvSrvcCd"));
+			requestTemplate.header("receiveServiceCode",request.getHeader("receiveServiceCode"));
 			requestTemplate.header("mciIntfId",request.getHeader("mciIntfId"));
-			requestTemplate.header("tlgrWrtnDt",request.getHeader("tlgrWrtnDt"));
+			requestTemplate.header("msgWrittenDate",request.getHeader("msgWrittenDate"));
 			requestTemplate.header("staffId",request.getHeader("staffId"));
-			requestTemplate.header("tlgrCrtnSysNm",request.getHeader("tlgrCrtnSysNm"));
-			requestTemplate.header("tlgrSrlNo",request.getHeader("tlgrSrlNo"));
-			requestTemplate.header("tlgrPrgrsNo",request.getHeader("tlgrPrgrsNo"));
+			requestTemplate.header("msgCreatedSystemName",request.getHeader("msgCreatedSystemName"));
+			requestTemplate.header("msgSerialNo",request.getHeader("msgSerialNo"));
+			requestTemplate.header("msgProgressNo",request.getHeader("msgProgressNo"));
 	}
 }
 ```
@@ -119,7 +119,7 @@ public interface ListedStockService {
 
         return
                 Mono.deferContextual(context -> {
-                    String kbankStandardHeader = context.get("kbank_standard_header").toString();
+                    String commonStandardHeader = context.get("kbank_standard_header").toString();
                     return Mono.zip(listedStock,latestPrice,prices)
                             .map(it -> GetListedStockPriceDetailResponse.builder()
                                     .stockKoreanName(it.getT1().stockKoreanName())

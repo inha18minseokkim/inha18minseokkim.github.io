@@ -13,19 +13,19 @@ category:
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@Table(name="TB_STK_LI_STCK_M")
+@Table(name="TBL_STOCK_LISTED_STOCK_MST")
 @Getter
 @Setter
 @Slf4j
 public class ListedStock extends TimeStamp implements Serializable {
     @Id
-    @Column(name="itms_cd_nbr")
+    @Column(name="item_code_no")
     private String itemCodeNumber;
 
 ......
 
 		@OneToMany(cascade = CascadeType.PERSIST)
-		@JoinColumn(name="itms_cd_nbr",referencedColumnName = "itms_cd_nbr"
+		@JoinColumn(name="item_code_no",referencedColumnName = "item_code_no"
 		        ,foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT),insertable = false,updatable = false)
 		@JsonIgnore
 		private List<ListedStockPrice> prices;
@@ -37,16 +37,16 @@ public class ListedStock extends TimeStamp implements Serializable {
 @Entity
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name="TB_STK_LI_STCK_DAILY_INFO_M")
+@Table(name="TBL_STOCK_LISTED_STOCK_DAILY_INFO_MST")
 @Getter
 @Setter
 @IdClass(ListedStockPriceId.class)
 public class ListedStockPrice extends TimeStamp implements Serializable {
 
-    @Column(name="base_dttm")
+    @Column(name="base_datetime")
     @Id
     private LocalDate baseDate; //기준일자
-    @Column(name="itms_cd_nbr")
+    @Column(name="item_code_no")
     @Id
     private String itemCodeNumber; //종목코드번호
     @Column(name="stpr_amt")
@@ -56,7 +56,7 @@ public class ListedStockPrice extends TimeStamp implements Serializable {
 ```
 
 이런식으로 OneToMany 관계를 설정하는경우 Fetch Join을 주로 사용하게 된다.
-fetch를 안하는 경우 select가 1+N 날라감. ex) TB_STK_LI_STCK_M 한번, TB_STK_LI_STCK_M의 itms_cd_nbr 컬럼으로 TB_STK_LI_STCK_DAILY_INFO_M에 N번
+fetch를 안하는 경우 select가 1+N 날라감. ex) TBL_STOCK_LISTED_STOCK_MST 한번, TBL_STOCK_LISTED_STOCK_MST의 item_code_no 컬럼으로 TBL_STOCK_LISTED_STOCK_DAILY_INFO_MST에 N번
 하지만 이렇게되면 주식데이이터 1년치를 가져오는 경우 큰일남.
  호출 한 번에 366번 SELECT
 

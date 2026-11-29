@@ -72,28 +72,28 @@ override fun addHitHistory(criteria: HitHistoryAddCriteria): HitHistoryAddResult
 
         return if (cached == null) {
             val hit = Hit(
-                inqryBaseDttm = criteria.inqryBaseDttm,
+                inquiryBaseDatetime = criteria.inquiryBaseDatetime,
                 symbId = criteria.symbId,
                 isoNatCd = criteria.isoNatCd,
-                scrtsDsVal = criteria.scrtsDsVal,
+                securitiesTypeValue = criteria.securitiesTypeValue,
                 custId = criteria.custId
             )
             hitRepository.save(hit)
             HitHistoryAddResult(
-                inqryBaseDttm = criteria.inqryBaseDttm,
+                inquiryBaseDatetime = criteria.inquiryBaseDatetime,
                 symbId = criteria.symbId,
                 isoNatCd = criteria.isoNatCd,
-                scrtsDsVal = criteria.scrtsDsVal,
+                securitiesTypeValue = criteria.securitiesTypeValue,
                 custId = criteria.custId
             )
         } else {
             // 캐시가 없으면 "1"을 10분 동안 저장
             redisTemplate.opsForValue().set(key, "1", Duration.ofMinutes(10))
             HitHistoryAddResult(
-                inqryBaseDttm = criteria.inqryBaseDttm,
+                inquiryBaseDatetime = criteria.inquiryBaseDatetime,
                 symbId = criteria.symbId,
                 isoNatCd = criteria.isoNatCd,
-                scrtsDsVal = criteria.scrtsDsVal,
+                securitiesTypeValue = criteria.securitiesTypeValue,
                 custId = criteria.custId
             )
         }
@@ -131,27 +131,27 @@ class RedisHitCache(
 override fun addHitHistory(criteria: HitHistoryAddCriteria): HitHistoryAddResult {
         return if (hitCache.getHitMark(criteria.custId, criteria.symbId)) {
             val hit = Hit(
-                inqryBaseDttm = criteria.inqryBaseDttm,
+                inquiryBaseDatetime = criteria.inquiryBaseDatetime,
                 symbId = criteria.symbId,
                 isoNatCd = criteria.isoNatCd,
-                scrtsDsVal = criteria.scrtsDsVal,
+                securitiesTypeValue = criteria.securitiesTypeValue,
                 custId = criteria.custId
             )
             hitRepository.save(hit)
             HitHistoryAddResult(
-                inqryBaseDttm = criteria.inqryBaseDttm,
+                inquiryBaseDatetime = criteria.inquiryBaseDatetime,
                 symbId = criteria.symbId,
                 isoNatCd = criteria.isoNatCd,
-                scrtsDsVal = criteria.scrtsDsVal,
+                securitiesTypeValue = criteria.securitiesTypeValue,
                 custId = criteria.custId
             )
         } else {
             hitCache.markHit(criteria.custId, criteria.symbId)
             HitHistoryAddResult(
-                inqryBaseDttm = criteria.inqryBaseDttm,
+                inquiryBaseDatetime = criteria.inquiryBaseDatetime,
                 symbId = criteria.symbId,
                 isoNatCd = criteria.isoNatCd,
-                scrtsDsVal = criteria.scrtsDsVal,
+                securitiesTypeValue = criteria.securitiesTypeValue,
                 custId = criteria.custId
             )
         }

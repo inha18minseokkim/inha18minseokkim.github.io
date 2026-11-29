@@ -39,7 +39,7 @@ spec:
   templates:
     - name: job
       container:
-        image: 815039643166.dkr.ecr.ap-northeast-2.amazonaws.com/kbank/convenience/stock/deepsearch-dataload-job:CHA2402-003961
+        image: 815039643166.dkr.ecr.ap-northeast-2.amazonaws.com/example/convenience/stock/deepsearch-dataload-job:CHA2402-003961
         command: ["/bin/sh", "-c"]
         args: ["python -m src.job.{{workflow.parameters.JOB_NAME}}"]
         env:
@@ -201,7 +201,7 @@ spec:
           - name: TARGET_NATION_CODES
             default: ""
       container:
-        image: 815039643166.dkr.ecr.ap-northeast-2.amazonaws.com/kbank/convenience/stock/deepsearch-dataload-job:CHA2402-003961
+        image: 815039643166.dkr.ecr.ap-northeast-2.amazonaws.com/example/convenience/stock/deepsearch-dataload-job:CHA2402-003961
         command: ["/bin/sh", "-c"]
         args: ["python -m src.job.{{inputs.parameters.JOB_NAME}}"]
         env:

@@ -52,7 +52,7 @@ new String(byteArr) 의 경우 defaultCharset을 UTF- 8로 지정하는 것 같�
                         .codecs(configurer -> configurer.defaultCodecs().maxInMemorySize(-1))
                         .build())
                 .defaultHeaders(httpHeaders -> {
-                    httpHeaders.setBasicAuth("kbank", "kbank1");
+                    httpHeaders.setBasicAuth("user", "password");
                     httpHeaders.set("Accept-Encoding","gzip, deflate, br");
                 });
     }

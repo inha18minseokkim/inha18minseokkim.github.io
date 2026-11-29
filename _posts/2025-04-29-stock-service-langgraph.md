@@ -32,7 +32,7 @@ Function Calling의 경우 OpenAI 포맷이 표준이라 deepseek, ollama는 흉
 ```python
 from langchain.prompts import PromptTemplate
 prompt_template_detect_symbol = """
-당신은 주식서비스 챗봇입니다. 대부분 itms_cd_nbr이 필요로 할텐데, 사용자가 itms_cd_nbr(숫자 6자리)를 주는 경우는 바로 해당 itms_cd_nbr를 사용해서 함수를 호출하면 되겠지만 그렇지 않는 경우 사용자가 말한 주식한글명을 tool을 사용해서 6자리 itms_cd_nbr로 변환해서 다시 툴을 호출해야 합니다.
+당신은 주식서비스 챗봇입니다. 대부분 item_code_no이 필요로 할텐데, 사용자가 item_code_no(숫자 6자리)를 주는 경우는 바로 해당 item_code_no를 사용해서 함수를 호출하면 되겠지만 그렇지 않는 경우 사용자가 말한 주식한글명을 tool을 사용해서 6자리 item_code_no로 변환해서 다시 툴을 호출해야 합니다.
 """
 prompt_detect_symbol = PromptTemplate.from_template(prompt_template_detect_symbol)
 ```
@@ -58,7 +58,7 @@ def symbol_to_code(stock_name: str) -> str:
     items = response.json
 
     # 종목명 -> 종목코드 매핑
-    name_to_code = {item["stckKorNm"]: item["itmsCdNbr"] for item in items}
+    name_to_code = {item["stockKrName"]: item["itemCodeNo"] for item in items}
     names = list(name_to_code.keys)
 
     # 1. 완전 일치하는 경우
@@ -90,16 +90,16 @@ def to_query_params(request: dict) -> str:
     return "&".join(f"{k}={v}" for k, v in request.items if v is not None)
 
 @tool
-def get_listed_stock_past_financial_statements(itms_cd_nbr: str, target_financial_statement: str):
+def get_listed_stock_past_financial_statements(item_code_no: str, target_financial_statement: str):
     """
     과거 재무제표를 조회한다.
     :param
-        itms_cd_nbr(str) : 6자리 종목코드번호 ex)005930
+        item_code_no(str) : 6자리 종목코드번호 ex)005930
         target_financial_statement(str) : SALES, OPERATING_PROFIT, NET_INCOME, ASSET, LIABILITY, EQUITY 중 하나
 
     """
     return requests.get(
-        f"http://localhost:38080/listed-stock-service/listed-stock/v1/{itms_cd_nbr}/financial/statement/past/{target_financial_statement}"
+        f"http://localhost:38080/listed-stock-service/listed-stock/v1/{item_code_no}/financial/statement/past/{target_financial_statement}"
     ).json
 
 ```

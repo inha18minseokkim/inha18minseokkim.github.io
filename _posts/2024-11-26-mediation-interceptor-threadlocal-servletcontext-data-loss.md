@@ -124,13 +124,13 @@ public class CurrentRequestHeadersInterceptor implements RequestInterceptor {
 //		request.getHeaderNames.asIterator
 //			.forEachRemaining(h -> requestTemplate.header(h, request.getHeader(h)));
 			requestTemplate.header("Log-level",request.getHeader("Log-level"));
-			requestTemplate.header("rcvSrvcCd",request.getHeader("rcvSrvcCd"));
+			requestTemplate.header("receiveServiceCode",request.getHeader("receiveServiceCode"));
 			requestTemplate.header("mciIntfId",request.getHeader("mciIntfId"));
-			requestTemplate.header("tlgrWrtnDt",request.getHeader("tlgrWrtnDt"));
+			requestTemplate.header("msgWrittenDate",request.getHeader("msgWrittenDate"));
 			requestTemplate.header("staffId",request.getHeader("staffId"));
-			requestTemplate.header("tlgrCrtnSysNm",request.getHeader("tlgrCrtnSysNm"));
-			requestTemplate.header("tlgrSrlNo",request.getHeader("tlgrSrlNo"));
-			requestTemplate.header("tlgrPrgrsNo",request.getHeader("tlgrPrgrsNo"));
+			requestTemplate.header("msgCreatedSystemName",request.getHeader("msgCreatedSystemName"));
+			requestTemplate.header("msgSerialNo",request.getHeader("msgSerialNo"));
+			requestTemplate.header("msgProgressNo",request.getHeader("msgProgressNo"));
 	}
 }
 ```

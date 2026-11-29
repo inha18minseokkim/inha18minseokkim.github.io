@@ -51,10 +51,10 @@ spring:
       org:
         hibernate:
           envers:
-            revision_table_name: TB_STK_RVSN_INFO_X
-            revision_field_name: rvsn_hst_val
-            revision_timestamp_field_name: rvsn_hst_dttm
-            revision_type_field_name: rvsn_tp_val
+            revision_table_name: TBL_STOCK_REVISION_INFO_LOG
+            revision_field_name: revision_history_value
+            revision_timestamp_field_name: revision_history_datetime
+            revision_type_field_name: revision_type_value
 ```
 
 케이뱅크 메타 표준에 따라 테이블 이름 컬럼을 만들어야 하기 때문에 envers 에서 기본으로 제공하는 테이블명과 컬럼명을 쓰지 못한다. ddl 바꿀 수 있는 명세를 찾았다.
@@ -63,21 +63,21 @@ spring:
 ```lua
 @Entity
 @RevisionEntity
-@Table(name = "TB_STK_RVSN_INFO_X")
+@Table(name = "TBL_STOCK_REVISION_INFO_LOG")
 @SequenceGenerator(
-        name = "sq_stk_rvsn_info_x_01",
-        sequenceName = "sq_stk_rvsn_info_x_01",
+        name = "seq_stock_revision_info_log_01",
+        sequenceName = "seq_stock_revision_info_log_01",
         allocationSize = 100
 )
 data class StockRevision(
         @Id
-        @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sq_stk_rvsn_info_x_01")
+        @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "seq_stock_revision_info_log_01")
         @RevisionNumber
         @Column(name = "dat_id")
         val id: Int = 0,
 
         @RevisionTimestamp
-        @Column(name = "amnn_base_seq_nbr")
+        @Column(name = "modified_base_seq_no")
         val timestamp: Long = 0L
 ) : TimeStamp, Serializable
 ```
@@ -88,30 +88,30 @@ revision 테이블에 대한 명세도 메타표준을 따라야 하기 때문�
 ```java
 @Entity
 @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
-@AuditTable(value="TB_STK_FNCL_STMT_H")
+@AuditTable(value="TBL_STOCK_FINANCIAL_STATEMENT_HIS")
 @AuditOverride(forClass = TimeStamp.class)
 @SuperBuilder
 @Getter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name="TB_STK_FNCL_STMT_M",uniqueConstraints = {@UniqueConstraint(columnNames = {"base_dt","itms_cd_nbr","tp_id","rpt_id","acnt_id"})})
-@SequenceGenerator(name="sq_stk_fncl_stmt_m_01",sequenceName="sq_stk_fncl_stmt_m_01",allocationSize = 20)
+@Table(name="TBL_STOCK_FINANCIAL_STATEMENT_MST",uniqueConstraints = {@UniqueConstraint(columnNames = {"base_dt","item_code_no","tp_id","rpt_id","account_id"})})
+@SequenceGenerator(name="seq_stock_financial_statement_mst_01",sequenceName="seq_stock_financial_statement_mst_01",allocationSize = 20)
 public class FinancialStatement extends TimeStamp implements Serializable {
     @Id
     @Column(name="dat_id")
-    @GeneratedValue(strategy= GenerationType.SEQUENCE, generator = "sq_stk_fncl_stmt_m_01")
+    @GeneratedValue(strategy= GenerationType.SEQUENCE, generator = "seq_stock_financial_statement_mst_01")
     private Long dataId;
     @Column(name="base_dt")
     private LocalDate baseDate;
     @ManyToOne
-    @JoinColumn(name="itms_cd_nbr",referencedColumnName = "itms_cd_nbr",foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
+    @JoinColumn(name="item_code_no",referencedColumnName = "item_code_no",foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
     private ListedStock listedStock;
     @Column(name="tp_id")
     private String typeId; //유형식별자
     @Column(name="rpt_id")
     private String reportId; //보고서식별자
-    @Column(name="acnt_id")
+    @Column(name="account_id")
     private String accountId; //회계식별자
     @Column(name="kor_nm")
     private String koreanName; //회계한글명
@@ -132,28 +132,28 @@ public class FinancialStatement extends TimeStamp implements Serializable {
 
 ```lua
     @OneToMany(cascade = CascadeType.PERSIST)
-    @JoinColumn(name="itms_cd_nbr",referencedColumnName = "itms_cd_nbr"
+    @JoinColumn(name="item_code_no",referencedColumnName = "item_code_no"
             ,foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT),insertable = false,updatable = false)
     @JsonIgnore
     @NotAudited
     private List<ListedStockPrice> prices;
 
     @OneToMany(cascade = CascadeType.PERSIST)
-    @JoinColumn(name="itms_cd_nbr",referencedColumnName = "itms_cd_nbr"
+    @JoinColumn(name="item_code_no",referencedColumnName = "item_code_no"
             ,foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT),insertable = false,updatable = false)
     @JsonIgnore
     @NotAudited
     private List<FinancialRatio> financialRatios;
 
     @OneToMany(cascade = CascadeType.PERSIST)
-    @JoinColumn(name="itms_cd_nbr",referencedColumnName = "itms_cd_nbr"
+    @JoinColumn(name="item_code_no",referencedColumnName = "item_code_no"
             ,foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT),insertable = false,updatable = false)
     @JsonIgnore
     @NotAudited
     private List<FinancialStatement> financialStatements;
 
     @OneToMany(fetch = FetchType.LAZY,cascade = CascadeType.MERGE)
-    @JoinColumn(name="itms_cd_nbr",referencedColumnName = "itms_cd_nbr"
+    @JoinColumn(name="item_code_no",referencedColumnName = "item_code_no"
             ,foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT),insertable = false,updatable = false)
     @NotAudited
     private List<Summary> summary;
@@ -164,26 +164,26 @@ public class FinancialStatement extends TimeStamp implements Serializable {
 이런식으로 DDL 생성됨. 실제로는 foreign constraint 적용 안할 예정
 
 ```sql
-create table public.tb_stk_fncl_stmt_cd_h
+create table public.tbl_stock_financial_statement_code_his
 (
     dat_id        bigint  not null,
-    rvsn_hist_val integer not null
+    revision_history_value integer not null
         constraint fkob9b3peke42oj6l1vveigjdg8
-            references public.tb_stk_rvsn_info_x,
-    rvsn_tp_val   smallint,
-    acnt_id       varchar(255),
-    acn_itm_nm    varchar(255),
-    acn_path_nm   varchar(255),
+            references public.tbl_stock_revision_info_log,
+    revision_type_value   smallint,
+    account_id       varchar(255),
+    action_item_name    varchar(255),
+    action_path_name   varchar(255),
     bsns_tp_val   varchar(255),
     cl_lvl        bigint,
-    fnsm_tp_cd    varchar(255),
-    prns_acnt_id  varchar(255),
-    prns_rpt_id   varchar(255),
+    finish_type_code    varchar(255),
+    parent_account_id  varchar(255),
+    parent_report_id   varchar(255),
     rpt_id        varchar(255),
-    primary key (dat_id, rvsn_hist_val)
+    primary key (dat_id, revision_history_value)
 );
 
-alter table public.tb_stk_fncl_stmt_cd_h
+alter table public.tbl_stock_financial_statement_code_his
     owner to minseokkim23;
 
 
@@ -196,17 +196,17 @@ SuperClass 이력 남길 때
 ```lua
 @Entity
 @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
-@AuditTable(value="TB_STK_LI_STCK_SMR_H")
+@AuditTable(value="TBL_STOCK_LISTED_STOCK_SUMMARY_HIS")
 @AuditOverride(forClass = TimeStamp.class)
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@Table(name="TB_STK_LI_STCK_SMR_M")
+@Table(name="TBL_STOCK_LISTED_STOCK_SUMMARY_MST")
 @Getter
 @Slf4j
 public class Summary extends TimeStamp implements Serializable {
         @Id
-        @Column(name="itms_cd_nbr")
+        @Column(name="item_code_no")
 ```
 
 @AuditOverride 사용 하면 케이뱅크 공통 엔티티 사용가능.

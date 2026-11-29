@@ -25,7 +25,7 @@ where
     and d.code_detail_name = c.id
     and d.user_group_code_id = e.id
     and a.base_date between '20230927' and '20230927'
-    and e.code_detail_name = 'KbankRegionCode'
+    and e.code_detail_name = 'CommonRegionCode'
 group by
     a.base_product_id, b.item_name,
     e.id,e.description;
@@ -43,7 +43,7 @@ select
             user_code c
                 on c.id=a.region_info_id, user_group_code e, user_code d
         where
-            e.code_detail_name='KbankRegionCode'
+            e.code_detail_name='CommonRegionCode'
             and (
                 a.base_date between '20230927' and '20230927'
                 and (
@@ -79,17 +79,17 @@ public class BaseProduct {
     @GeneratedValue
     private Long id;
     @Column(length = 3)
-    private String categoryCode;    //pd_ctgr_cd
+    private String categoryCode;    //product_category_code
     @Column(length= 4)
-    private String itemCode;            //pd_lsar_cd
+    private String itemCode;            //product_category_code
     @Column(length= 3)
-    private String kindCode;            //pd_knd_cd
+    private String kindCode;            //product_kind_code
     @Column(length=2)
-    private String classCode;           //whls_rtl_dcd
+    private String classCode;           //wholesale_retail_divcode
     @Column(length=2)
-    private String gradeCode;            //pd_grade_cd
-    private String unitName;            //snog_unit_nm
-    private Float unitValue;            //snog_unit_val
+    private String gradeCode;            //product_grade_code
+    private String unitName;            //trade_unit_name
+    private Float unitValue;            //trade_unit_value
     private Boolean isAvailable;            //사용여부
     private String categoryName;
     private String itemName;

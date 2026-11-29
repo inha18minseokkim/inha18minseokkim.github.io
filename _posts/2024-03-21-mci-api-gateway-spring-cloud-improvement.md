@@ -40,7 +40,7 @@ public RouteLocator routeLocator(RouteLocatorBuilder builder) {
 		    3. 요청정보 postgre repository 및 redis repository에 저장하는 필터 있음
 	      */
       )
-      .uri("http://ipo-service.convenience.default.svc.cluster.local"))//여기로 라우팅
+      .uri("http://ipo-service.app.default.svc.cluster.local"))//여기로 라우팅
       .build();
 }
 
@@ -57,13 +57,13 @@ public RouteLocator routeLocator(RouteLocatorBuilder builder) {
 	      f -> f.setPath("/messageChannel/events")
 				//대충 그 로직
       )
-      .uri("http://ipo-service.convenience.default.svc.cluster.local"))//여기로 라우팅
+      .uri("http://ipo-service.app.default.svc.cluster.local"))//여기로 라우팅
     .route(p -> p.path("/stock/api-gateway")
       .filters(
 	      f -> f.setPath("/messageChannel/events")
 				//대충 그 로직
       )
-      .uri("http://unlisted-stock-service.convenience.default.svc.cluster.local"))//신규 업무 추가
+      .uri("http://unlisted-stock-service.app.default.svc.cluster.local"))//신규 업무 추가
      .build();
 }
 ```
@@ -173,7 +173,7 @@ public RouteLocator routeLocator(RouteLocatorBuilder builder) {
 ASIS
   - /convenience/stock/api-gateway/ 
 TOBE
-  - /convenience/stock/api-gateway/CSVSTK200001 이런식으로
+  - /convenience/stock/api-gateway/IF_STOCK_200001 이런식으로
 그러면 뒤에 있는 내용 파싱해서 enum화 하여 분기칠 수 있음.
   - 이렇게 결정한 이유는 readBody 하고 캐싱 수동으로 하고 할 수 있지만, 
   1. 특정 uri가 들어오면 해당 uri에 해당하는 후속 파드로 DownStream 하려고 route를 하는것이 RouteLocator의 본 사상과 의도라고 생각
@@ -195,8 +195,8 @@ TOBE
 ### 이행계획
 
 기존 공모주 서비스(ipo-service)는 convenience/stock/api-gateway 하나로 들어오고 있는 상황이므로 총 3가지 분기 로직이 필요하고 적용하였음. 만약 MCI에서 api-gateway로 uri가 오면
-  1. convenience/stock/api-gateway/CSVSTK1~~~ ⇒ 공모주 서비스로
-  2. convenience/stock/api-gateway/CSVSTK2~~~ ⇒ 비상장 서비스로
+  1. convenience/stock/api-gateway/IF_STOCK_1~~~ ⇒ 공모주 서비스로
+  2. convenience/stock/api-gateway/IF_STOCK_2~~~ ⇒ 비상장 서비스로
   3. convenience/stock/api-gateway/ ⇒ 공모주 서비스로(기존 로직)
 
 왜냐하면 현재 공모주 서비스가 운영상황이고 api-gateway 는 변경건, 비상장 알림서비스는 신규 건이므로 api-gateway에서 3번 기존 로직을 걷어내면 장애남. 배포 완료 후 운영에 문제 없음이 판단되면 

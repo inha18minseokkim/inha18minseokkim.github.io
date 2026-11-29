@@ -53,36 +53,36 @@ from loguru import logger
 crtfc_key = "bfb1272f4109ed5e959ff0b82b40bb08291ffb45"
 
 class IpoInfo:
-    def __init__(self, itmsCdNbr, stckKorNm, dmdFrcsStartDt, dmdFrcsEndDt, sbscStartDt, sbscClsgDt,
-                 pymDt, drbcDt, stckLstnDt, lwenScdlPbofAmt, tppoScdlPbofAmt, cnfmPbofAmt, pbofStckCnt,
-                 sbscRvlrRt, rprsSpicComNm, jointSpicComNm, rbpeComNm, fssRcipNbr, stckFaceAmt,
-                 aissGnrlStckCnt, aissPrtyStckCnt, nmnRrtProxyInstNm, dmdFrcsRvlrRt, oblgDfpnAplctRate):
-        self.itmsCdNbr = itmsCdNbr
-        self.stckKorNm = stckKorNm
-        self.dmdFrcsStartDt = dmdFrcsStartDt
-        self.dmdFrcsEndDt = dmdFrcsEndDt
-        self.sbscStartDt = sbscStartDt
-        self.sbscClsgDt = sbscClsgDt
-        self.pymDt = pymDt
-        self.drbcDt = drbcDt
-        self.stckLstnDt = stckLstnDt
-        self.lwenScdlPbofAmt = lwenScdlPbofAmt
-        self.tppoScdlPbofAmt = tppoScdlPbofAmt
-        self.cnfmPbofAmt = cnfmPbofAmt
-        self.pbofStckCnt = pbofStckCnt
-        self.sbscRvlrRt = sbscRvlrRt
-        self.rprsSpicComNm = rprsSpicComNm
-        self.jointSpicComNm = jointSpicComNm
-        self.rbpeComNm = rbpeComNm
-        self.fssRcipNbr = fssRcipNbr
-        self.stckFaceAmt = stckFaceAmt
-        self.aissGnrlStckCnt = aissGnrlStckCnt
-        self.aissPrtyStckCnt = aissPrtyStckCnt
-        self.nmnRrtProxyInstNm = nmnRrtProxyInstNm
-        self.dmdFrcsRvlrRt = dmdFrcsRvlrRt
-        self.oblgDfpnAplctRate = oblgDfpnAplctRate
+    def __init__(self, itemCodeNo, stockKrName, demandForecastStartDate, demandForecastEndDate, subscriptionStartDate, subscriptionClosingDate,
+                 paymentDate, refundDate, stockListingDate, lowerPlannedOfferingAmount, upperPlannedOfferingAmount, confirmedOfferingAmount, offeringStockCount,
+                 subscriptionCompetitionRatio, leadUnderwriterCompanyName, jointUnderwriterCompanyName, acquirerCompanyName, regulatorReceiptNo, stockFaceAmount,
+                 issuedCommonStockCount, issuedPreferredStockCount, registrarTransferProxyAgencyName, demandForecastCompetitionRatio, mandatoryLockupApplyRate):
+        self.itemCodeNo = itemCodeNo
+        self.stockKrName = stockKrName
+        self.demandForecastStartDate = demandForecastStartDate
+        self.demandForecastEndDate = demandForecastEndDate
+        self.subscriptionStartDate = subscriptionStartDate
+        self.subscriptionClosingDate = subscriptionClosingDate
+        self.paymentDate = paymentDate
+        self.refundDate = refundDate
+        self.stockListingDate = stockListingDate
+        self.lowerPlannedOfferingAmount = lowerPlannedOfferingAmount
+        self.upperPlannedOfferingAmount = upperPlannedOfferingAmount
+        self.confirmedOfferingAmount = confirmedOfferingAmount
+        self.offeringStockCount = offeringStockCount
+        self.subscriptionCompetitionRatio = subscriptionCompetitionRatio
+        self.leadUnderwriterCompanyName = leadUnderwriterCompanyName
+        self.jointUnderwriterCompanyName = jointUnderwriterCompanyName
+        self.acquirerCompanyName = acquirerCompanyName
+        self.regulatorReceiptNo = regulatorReceiptNo
+        self.stockFaceAmount = stockFaceAmount
+        self.issuedCommonStockCount = issuedCommonStockCount
+        self.issuedPreferredStockCount = issuedPreferredStockCount
+        self.registrarTransferProxyAgencyName = registrarTransferProxyAgencyName
+        self.demandForecastCompetitionRatio = demandForecastCompetitionRatio
+        self.mandatoryLockupApplyRate = mandatoryLockupApplyRate
     def __str__(self):
-        return f"ITMS_CD_NBR: {self.itmsCdNbr}, STCK_KOR_NM: {self.stckKorNm}, DMD_FRCS_START_DT: {self.dmdFrcsStartDt}, DMD_FRCS_END_DT: {self.dmdFrcsEndDt}, SBSC_START_DT: {self.sbscStartDt}, SBSC_CLSG_DT: {self.sbscClsgDt}, PYM_DT: {self.pymDt}, DRBC_DT: {self.drbcDt}, STCK_LSTN_DT: {self.stckLstnDt}, LWEN_SCDL_PBOF_AMT: {self.lwenScdlPbofAmt}, TPPO_SCDL_PBOF_AMT: {self.tppoScdlPbofAmt}, CNFM_PBOF_AMT: {self.cnfmPbofAmt}, PBOF_STCK_CNT: {self.pbofStckCnt}, SBSC_RVLR_RT: {self.sbscRvlrRt}, RPRS_SPIC_COM_NM: {self.rprsSpicComNm}, JOINT_SPIC_COM_NM: {self.jointSpicComNm}, RBPE_COM_NM: {self.rbpeComNm}, FSS_RCIP_NBR: {self.fssRcipNbr}, STCK_FACE_AMT: {self.stckFaceAmt}, AISS_GNRL_STCK_CNT: {self.aissGnrlStckCnt}, AISS_PRTY_STCK_CNT: {self.aissPrtyStckCnt}, NMN_RRT_PROXY_INST_NM: {self.nmnRrtProxyInstNm}, DMD_FRCS_RVLR_RT: {self.dmdFrcsRvlrRt}, OBLG_DFPN_APLCT_RATE: {self.oblgDfpnAplctRate}"
+        return f"ITEM_CODE_NO: {self.itemCodeNo}, STOCK_KR_NAME: {self.stockKrName}, DEMAND_FORECAST_START_DATE: {self.demandForecastStartDate}, DEMAND_FORECAST_END_DATE: {self.demandForecastEndDate}, SUBSCRIPTION_START_DATE: {self.subscriptionStartDate}, SUBSCRIPTION_CLOSING_DATE: {self.subscriptionClosingDate}, PAYMENT_DATE: {self.paymentDate}, REFUND_DATE: {self.refundDate}, STOCK_LISTING_DATE: {self.stockListingDate}, LOWER_PLANNED_OFFERING_AMOUNT: {self.lowerPlannedOfferingAmount}, UPPER_PLANNED_OFFERING_AMOUNT: {self.upperPlannedOfferingAmount}, CONFIRMED_OFFERING_AMOUNT: {self.confirmedOfferingAmount}, OFFERING_STOCK_COUNT: {self.offeringStockCount}, SUBSCRIPTION_COMPETITION_RATIO: {self.subscriptionCompetitionRatio}, LEAD_UNDERWRITER_COMPANY_NAME: {self.leadUnderwriterCompanyName}, JOINT_UNDERWRITER_COMPANY_NAME: {self.jointUnderwriterCompanyName}, ACQUIRER_COMPANY_NAME: {self.acquirerCompanyName}, REGULATOR_RECEIPT_NO: {self.regulatorReceiptNo}, STOCK_FACE_AMOUNT: {self.stockFaceAmount}, ISSUED_COMMON_STOCK_COUNT: {self.issuedCommonStockCount}, ISSUED_PREFERRED_STOCK_COUNT: {self.issuedPreferredStockCount}, REGISTRAR_TRANSFER_PROXY_AGENCY_NAME: {self.registrarTransferProxyAgencyName}, DEMAND_FORECAST_COMPETITION_RATIO: {self.demandForecastCompetitionRatio}, MANDATORY_LOCKUP_APPLY_RATE: {self.mandatoryLockupApplyRate}"
 
 def read_ipo_data(file_path):
     ipo_objects = []
@@ -90,13 +90,13 @@ def read_ipo_data(file_path):
         csv_reader = csv.DictReader(csvfile)
         for row in csv_reader:
             ipo_object = IpoInfo(
-                row['ITMS_CD_NBR'], row['STCK_KOR_NM'], row['DMD_FRCS_START_DT'], row['DMD_FRCS_END_DT'],
-                row['SBSC_START_DT'], row['SBSC_CLSG_DT'], row['PYM_DT'], row['DRBC_DT'],
-                row['STCK_LSTN_DT'], row['LWEN_SCDL_PBOF_AMT'], row['TPPO_SCDL_PBOF_AMT'],
-                row['CNFM_PBOF_AMT'], row['PBOF_STCK_CNT'], row['SBSC_RVLR_RT'], row['RPRS_SPIC_COM_NM'],
-                row['JOINT_SPIC_COM_NM'], row['RBPE_COM_NM'], row['FSS_RCIP_NBR'], row['STCK_FACE_AMT'],
-                row['AISS_GNRL_STCK_CNT'], row['AISS_PRTY_STCK_CNT'], row['NMN_RRT_PROXY_INST_NM'],
-                row['DMD_FRCS_RVLR_RT'], row['OBLG_DFPN_APLCT_RATE']
+                row['ITEM_CODE_NO'], row['STOCK_KR_NAME'], row['DEMAND_FORECAST_START_DATE'], row['DEMAND_FORECAST_END_DATE'],
+                row['SUBSCRIPTION_START_DATE'], row['SUBSCRIPTION_CLOSING_DATE'], row['PAYMENT_DATE'], row['REFUND_DATE'],
+                row['STOCK_LISTING_DATE'], row['LOWER_PLANNED_OFFERING_AMOUNT'], row['UPPER_PLANNED_OFFERING_AMOUNT'],
+                row['CONFIRMED_OFFERING_AMOUNT'], row['OFFERING_STOCK_COUNT'], row['SUBSCRIPTION_COMPETITION_RATIO'], row['LEAD_UNDERWRITER_COMPANY_NAME'],
+                row['JOINT_UNDERWRITER_COMPANY_NAME'], row['ACQUIRER_COMPANY_NAME'], row['REGULATOR_RECEIPT_NO'], row['STOCK_FACE_AMOUNT'],
+                row['ISSUED_COMMON_STOCK_COUNT'], row['ISSUED_PREFERRED_STOCK_COUNT'], row['REGISTRAR_TRANSFER_PROXY_AGENCY_NAME'],
+                row['DEMAND_FORECAST_COMPETITION_RATIO'], row['MANDATORY_LOCKUP_APPLY_RATE']
             )
             ipo_objects.append(ipo_object)
     return ipo_objects
@@ -135,13 +135,13 @@ if __name__ == "__main__":
     data = read_ipo_data('./ipo_dat.csv')
     idx = 0
     for ele in data:
-        if ele.fssRcipNbr == None or len(ele.fssRcipNbr.strip()) == 0:
-            logger.error(ele.stckKorNm)
+        if ele.regulatorReceiptNo == None or len(ele.regulatorReceiptNo.strip()) == 0:
+            logger.error(ele.stockKrName)
             continue
-        logger.info("금감원접수번호 "+ ele.fssRcipNbr + " 청약시작일" + ele.sbscStartDt)
-        getFileData(ele.fssRcipNbr)
-        unzipFileData(ele.fssRcipNbr)
-        convertXmlData(ele.fssRcipNbr)
+        logger.info("금감원접수번호 "+ ele.regulatorReceiptNo + " 청약시작일" + ele.subscriptionStartDate)
+        getFileData(ele.regulatorReceiptNo)
+        unzipFileData(ele.regulatorReceiptNo)
+        convertXmlData(ele.regulatorReceiptNo)
         time.sleep(1)
 ```
 
@@ -275,7 +275,7 @@ log.error - 교보생명의 경우 포맷이 약간 다름 - 문제 없음(그�
 ### 예외처리 프로세스
 
 1. 기재정정되어서 발행조건이 확정된 공시의 경우 최소청약건수를 공시하지 않음(기재정정 전 공시자료에 공시되어 있으므로) → 따라서 최초의 증권신고서를 가지고 판단하는 것이 맞음
-   - 기재정정 보고서 테이블에 적재되어있음 - 이력테이블(TB_SCK_PBOF_INFO_X)에서 해당 보고서 최신 버전으로 수정하는 이력 확인 완료. 따라서 최초 적재되는 보고서를 파싱하면 문제없음
+   - 기재정정 보고서 테이블에 적재되어있음 - 이력테이블(TBL_STOCK_OFFERING_INFO_LOG)에서 해당 보고서 최신 버전으로 수정하는 이력 확인 완료. 따라서 최초 적재되는 보고서를 파싱하면 문제없음
    - ⇒ 최소청약물량 10주
    - 기재정정되었을 때 해당 최소청약건수가 변경되는 경우? - 일단 찾아본 케이스에서는 없었음(그런식으로 일을 하면 애초에 안되기도 함). 최소청약건수의 경우 대체로 공모가에 영향을 많이 받기 때문에(공모가가 높으면 청약물량이 낮아지는 느낌) 공모가가 확정된 시점에 크롤링을 수행하면 문제되지 않음
 2. 연합인포맥스에서 잘못된 공시 접수번호를 주는 경우

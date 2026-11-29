@@ -101,7 +101,7 @@ curl -X POST http://localhost:8881/connectors \
       "plugin.name": "pgoutput",
       "publication.name": "reward_outbox_pub",
       "slot.name": "reward_debezium_slot",
-      "table.include.list": "public.tb_rwd_event_occurrence",
+      "table.include.list": "public.tbl_reward_event_occurrence",
       "topic.prefix": "reward-server"
     }
   }'
@@ -143,8 +143,8 @@ Kafka peek 해보니 토픽에 메시지 쌓여있음:
 
 | 구분 | 토픽 이름 |
 |------|-----------|
-| application.yml | `reward-server.public.TB_RWD_EVENT_OCCURRENCE` |
-| 실제 Kafka 토픽 | `reward-server.public.tb_rwd_event_occurrence` |
+| application.yml | `reward-server.public.TBL_REWARD_EVENT_OCCURRENCE` |
+| 실제 Kafka 토픽 | `reward-server.public.tbl_reward_event_occurrence` |
 
 Kafka 토픽 이름은 **대소문자 구분**함. Consumer가 없는 토픽 구독하고 있었음.
 
@@ -155,7 +155,7 @@ Kafka 토픽 이름은 **대소문자 구분**함. Consumer가 없는 토픽 구
 app:
   kafka:
     topics:
-      event-occurrence: reward-server.public.tb_rwd_event_occurrence  # 소문자
+      event-occurrence: reward-server.public.tbl_reward_event_occurrence  # 소문자
 ```
 
 Debezium connector의 `table.include.list`를 소문자로 설정했으면 토픽도 소문자로 생성됨.
