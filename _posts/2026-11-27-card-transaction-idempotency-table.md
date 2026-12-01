@@ -45,6 +45,8 @@ PostgreSQL은 파티션 테이블의 PK, UNIQUE에 **파티션 키가 반드시 
 
 생각은 단순하다. **파티션 없는 작은 테이블에서 "거래 식별자 → 거래일자"를 먼저 찾고**, 파티션 테이블은 그 `created_date`를 걸어서 읽는다. 중복 방지는 이 테이블 PK가 맡음.
 
+![멱등 테이블에서 거래일자를 찾아 파티션 프루닝하는 ERD](/assets/images/card-txn-idempotency-erd.svg)
+
 `CARD_TXN_IDEMPOTENCY_MST` — 거래 1건당 1행, 승인 1행 / 취소 1행.
 
 | 컬럼               | 타입               | 키   | 역할                                     |
