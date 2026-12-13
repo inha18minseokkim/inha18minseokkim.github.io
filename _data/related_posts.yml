@@ -4093,12 +4093,12 @@
 - date: '2024-07-04'
   title: Redis Pipeline 조회 ⇒ Lua 조회
   url: /2024/07/04/redis-pipeline-to-lua-query/
-- date: '2026-12-13'
-  title: 맥미니랑 갤럭시로 하이브리드 k3s 클러스터 구성하기
-  url: /2026/12/13/home-hybrid-k3s-cluster/
 - date: '2026-12-12'
   title: 집에 남아도는 갤럭시 S10+를 쿠버네티스 노드로 만들기
   url: /2026/12/12/galaxy-s10-k3s-node/
+- date: '2024-10-21'
+  title: Argo Event kafka event vs KEDA kafka
+  url: /2024/10/21/Argo Event kafka event vs KEDA kafka/
 2025-10-27-Restful URI:
 - date: '2026-03-20'
   title: MDD + MVC에서 DDD + Hexagonal로 — 과감하게 리팩토링한 이유
@@ -4798,12 +4798,12 @@
 - date: '2026-03-09'
   title: Notion에서 Obsidian으로 옮긴 이유
   url: /2026/03/09/why-i-moved-from-notion-to-obsidian/
-- date: '2026-12-13'
-  title: 맥미니랑 갤럭시로 하이브리드 k3s 클러스터 구성하기
-  url: /2026/12/13/home-hybrid-k3s-cluster/
 - date: '2025-12-01'
   title: Optimizing agentic aI apps with semantic caching in Amazon ElastiCache
   url: /2025/12/01/Optimizing agentic aI apps with semantic caching in Amazon ElastiCache/
+- date: '2025-09-05'
+  title: M365 <> Confluence RAG 연동
+  url: /2025/09/05/m365-confluence-rag-integration/
 2026-04-30-postgresql-partition-pk-deep-dive:
 - date: '2025-09-29'
   title: Postgresql 파티션 PK
@@ -5099,12 +5099,12 @@
 - date: '2024-10-02'
   title: Minikube + Mac 안되는 이유, Kubernetes with Docker desktop
   url: /2024/10/02/minikube-mac-issue-kubernetes-docker-desktop/
-- date: '2024-01-01'
-  title: 회사에서 Surface Pro X (ARM+LTE) 개발환경 구성기
-  url: /2024/01/01/surface-pro-x-arm-dev-setup/
 - date: '2024-09-28'
   title: 맥미니용 샘플 배포(20240928)
   url: /2024/09/28/mac-mini-sample-deployment/
 - date: '2024-05-01'
   title: 개발용 맥미니 서버 구입
   url: /2024/05/01/mac-mini-for-server/
+- date: '2024-01-01'
+  title: 회사에서 Surface Pro X (ARM+LTE) 개발환경 구성기
+  url: /2024/01/01/surface-pro-x-arm-dev-setup/
