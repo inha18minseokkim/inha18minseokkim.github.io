@@ -1126,15 +1126,15 @@
 - date: '2026-12-12'
   title: 집에 남아도는 갤럭시 S10+를 쿠버네티스 노드로 만들기
   url: /2026/12/12/galaxy-s10-k3s-node/
+- date: '2026-12-13'
+  title: 맥미니랑 갤럭시로 하이브리드 k3s 클러스터 구성하기
+  url: /2026/12/13/home-hybrid-k3s-cluster/
 - date: '2024-09-28'
   title: 맥미니용 샘플 배포(20240928)
   url: /2024/09/28/mac-mini-sample-deployment/
 - date: '2025-02-01'
   title: 맥북 M1 에어에 딥시크 올리기 - Apple Silicon vs NVIDIA 구조 차이
   url: /2025/02/01/deepseek-on-mac-m1/
-- date: '2024-05-16'
-  title: 데이터 소진 후 안드로이드 프록시 서버로 테더링 뻘짓
-  url: /2024/05/16/proxy-tethering-experiment/
 2024-01-08-financial-regulatory-sandbox:
 - date: '2024-01-13'
   title: 금융규제 샌드박스 매뉴얼 요약
@@ -1718,15 +1718,15 @@
 - date: '2024-01-01'
   title: 회사에서 Surface Pro X (ARM+LTE) 개발환경 구성기
   url: /2024/01/01/surface-pro-x-arm-dev-setup/
+- date: '2026-12-13'
+  title: 맥미니랑 갤럭시로 하이브리드 k3s 클러스터 구성하기
+  url: /2026/12/13/home-hybrid-k3s-cluster/
 - date: '2024-10-02'
   title: Minikube + Mac 안되는 이유, Kubernetes with Docker desktop
   url: /2024/10/02/minikube-mac-issue-kubernetes-docker-desktop/
 - date: '2025-02-01'
   title: 맥북 M1 에어에 딥시크 올리기 - Apple Silicon vs NVIDIA 구조 차이
   url: /2025/02/01/deepseek-on-mac-m1/
-- date: '2024-05-16'
-  title: 데이터 소진 후 안드로이드 프록시 서버로 테더링 뻘짓
-  url: /2024/05/16/proxy-tethering-experiment/
 2024-05-07-gradle-spring-multi-module:
 - date: '2025-01-27'
   title: 멀티 모듈의 공통 함정에 대해 깨달은 점(202501)
@@ -2403,6 +2403,9 @@
 - date: '2025-08-12'
   title: 'EKS Pod 배포 및 구동시 38080(server.port) already in use 발생: exec form'
   url: /2025/08/12/eks-pod-deploy-port-already-in-use-exec-form/
+- date: '2026-12-13'
+  title: 맥미니랑 갤럭시로 하이브리드 k3s 클러스터 구성하기
+  url: /2026/12/13/home-hybrid-k3s-cluster/
 - date: '2026-12-12'
   title: 집에 남아도는 갤럭시 S10+를 쿠버네티스 노드로 만들기
   url: /2026/12/12/galaxy-s10-k3s-node/
@@ -2412,9 +2415,6 @@
 - date: '2024-08-19'
   title: 후회합니다 죄송합니다
   url: /2024/08/19/regrets-and-apologies/
-- date: '2025-10-20'
-  title: H100 4장 + Qwen-32b-Instruct 부하테스트 - GPU 4장을 제대로 쓰는 방법
-  url: /2025/10/20/h100-qwen-load-test/
 2024-10-10-mediation-pattern-where-is-the-common-handler:
 - date: '2024-10-11'
   title: mediation 패턴 도입기 - feignClient vs webClient non blocking(20240915)
@@ -3113,12 +3113,12 @@
 - date: '2025-04-01'
   title: '[Tech Talk] 케이뱅크 주식 MSA 서비스를 활용한 LangChain + MCP'
   url: /2025/04/01/langchain-mcp-tech-talk/
+- date: '2026-12-13'
+  title: 맥미니랑 갤럭시로 하이브리드 k3s 클러스터 구성하기
+  url: /2026/12/13/home-hybrid-k3s-cluster/
 - date: '2025-12-04'
   title: '**Lambda Managed Instances: EC2 Power with Serverless Simplicity**'
   url: /2025/12/04/Lambda Managed Instances EC2 Power with Serverless Simplicity/
-- date: '2026-12-12'
-  title: 집에 남아도는 갤럭시 S10+를 쿠버네티스 노드로 만들기
-  url: /2026/12/12/galaxy-s10-k3s-node/
 2025-02-02-keep-alive-content-length:
 - date: '2025-02-02'
   title: Keep Alive + Content Length를 잘못세팅하면 벌어지는 일
@@ -3939,6 +3939,9 @@
   title: mediation 패턴 도입기 - 하지만 100% 코틀린이라면???
   url: /2025/02/06/mediation-what-if-100-percent-kotlin/
 2025-09-05-m365-confluence-rag-integration:
+- date: '2026-12-13'
+  title: 맥미니랑 갤럭시로 하이브리드 k3s 클러스터 구성하기
+  url: /2026/12/13/home-hybrid-k3s-cluster/
 - date: '2025-12-02'
   title: '**Inference on AWS Trainium and Amazon EKS using vLLM**'
   url: /2025/12/02/Inference on AWS Trainium and Amazon EKS using vLLM/
@@ -3951,9 +3954,6 @@
 - date: '2025-07-29'
   title: S3 + logback 활용안
   url: /2025/07/29/s3-logback-usage-plan/
-- date: '2026-04-26'
-  title: 하네스 엔지니어링 까지는 아니고 목줄 엔지니어링
-  url: /2026/04/26/dev-with-claude/
 2025-09-08-cache-validation-period-and-missing-reference-data:
 - date: '2025-09-22'
   title: 20250922 scrum
@@ -4093,12 +4093,12 @@
 - date: '2024-07-04'
   title: Redis Pipeline 조회 ⇒ Lua 조회
   url: /2024/07/04/redis-pipeline-to-lua-query/
+- date: '2026-12-13'
+  title: 맥미니랑 갤럭시로 하이브리드 k3s 클러스터 구성하기
+  url: /2026/12/13/home-hybrid-k3s-cluster/
 - date: '2026-12-12'
   title: 집에 남아도는 갤럭시 S10+를 쿠버네티스 노드로 만들기
   url: /2026/12/12/galaxy-s10-k3s-node/
-- date: '2024-10-21'
-  title: Argo Event kafka event vs KEDA kafka
-  url: /2024/10/21/Argo Event kafka event vs KEDA kafka/
 2025-10-27-Restful URI:
 - date: '2026-03-20'
   title: MDD + MVC에서 DDD + Hexagonal로 — 과감하게 리팩토링한 이유
@@ -4798,12 +4798,12 @@
 - date: '2026-03-09'
   title: Notion에서 Obsidian으로 옮긴 이유
   url: /2026/03/09/why-i-moved-from-notion-to-obsidian/
+- date: '2026-12-13'
+  title: 맥미니랑 갤럭시로 하이브리드 k3s 클러스터 구성하기
+  url: /2026/12/13/home-hybrid-k3s-cluster/
 - date: '2025-12-01'
   title: Optimizing agentic aI apps with semantic caching in Amazon ElastiCache
   url: /2025/12/01/Optimizing agentic aI apps with semantic caching in Amazon ElastiCache/
-- date: '2025-09-05'
-  title: M365 <> Confluence RAG 연동
-  url: /2025/09/05/m365-confluence-rag-integration/
 2026-04-30-postgresql-partition-pk-deep-dive:
 - date: '2025-09-29'
   title: Postgresql 파티션 PK
@@ -5077,6 +5077,9 @@
   title: 주관사, 공동 주관사 문제
   url: /2024/10/12/ipo-lead-underwriter-joint-underwriter-issue/
 2026-12-12-galaxy-s10-k3s-node:
+- date: '2026-12-13'
+  title: 맥미니랑 갤럭시로 하이브리드 k3s 클러스터 구성하기
+  url: /2026/12/13/home-hybrid-k3s-cluster/
 - date: '2024-05-01'
   title: 개발용 맥미니 서버 구입
   url: /2024/05/01/mac-mini-for-server/
@@ -5089,6 +5092,19 @@
 - date: '2024-05-16'
   title: 데이터 소진 후 안드로이드 프록시 서버로 테더링 뻘짓
   url: /2024/05/16/proxy-tethering-experiment/
-- date: '2024-08-01'
-  title: 추석 KTX 예매 시 코레일이 터진 이유에 대한 추측
-  url: /2024/08/01/korail-chuseok-crash-analysis/
+2026-12-13-home-hybrid-k3s-cluster:
+- date: '2026-12-12'
+  title: 집에 남아도는 갤럭시 S10+를 쿠버네티스 노드로 만들기
+  url: /2026/12/12/galaxy-s10-k3s-node/
+- date: '2024-10-02'
+  title: Minikube + Mac 안되는 이유, Kubernetes with Docker desktop
+  url: /2024/10/02/minikube-mac-issue-kubernetes-docker-desktop/
+- date: '2024-01-01'
+  title: 회사에서 Surface Pro X (ARM+LTE) 개발환경 구성기
+  url: /2024/01/01/surface-pro-x-arm-dev-setup/
+- date: '2024-09-28'
+  title: 맥미니용 샘플 배포(20240928)
+  url: /2024/09/28/mac-mini-sample-deployment/
+- date: '2024-05-01'
+  title: 개발용 맥미니 서버 구입
+  url: /2024/05/01/mac-mini-for-server/
