@@ -37,31 +37,9 @@ API 하나가 `200 OK`인데 응답 바디가 비어서 내려왔다. 디버깅 
 
 `AccessLogFilter` 후처리 시점에 `responseWrapper`의 content size를 보니 이미 0이었다. 필터 밖이 아니라 필터 안쪽(컨트롤러 → 직렬화) 어딘가에서 문제라는 거.
 
-### 2. writeInternal은 걸리는데..
+### 2. 원본 request/response를 넘기니 됨
 
-`AbstractJackson2HttpMessageConverter.writeInternal()`에 브레이크포인트 걸어보니 잘 걸림. 컨버터까지는 오고 있다는 거고, 컨트롤러가 `null`을 리턴하거나 `ResponseBodyAdvice`가 바디를 날리는 경우는 아니다.
-
-근데 진입 시점에 `outputMessage` 사이즈가 0이라 "여기서 이미 비어있네?" 싶었는데 ~~당연함~~ 아직 쓰기 전이라 0인 게 정상이다. 봐야 하는 건 `generator.flush()` 직후.
-
-`mappingJacksonValue.getFilters()`가 `null`인 것도 의심했는데 이건 `@JsonFilter` 동적으로 쓸 때만 값이 들어가는 거라 평소엔 원래 null이라고 한다.
-
-### 3. flush 직후엔 데이터가 있음
-
-`generator.flush()` 하고 `outputMessage`를 몇 번 타고 들어가니까 원하던 응답 JSON이 들어있었다.
-
-```
-outputMessage
- └ servletResponse
-    └ response (StandardServletAsyncWebRequest)
-       └ response (ContentCachingResponseWrapper)
-          └ content (FastByteArrayOutputStream)   ← 여기 JSON 있음
-```
-
-직렬화는 100% 성공했고 `ContentCachingResponseWrapper` 버퍼에도 잘 들어갔다. 근데 클라이언트엔 0바이트. 그리고 중간에 **`StandardServletAsyncWebRequest`** 가 끼어있음 ㄷ 이 API는 서블릿 비동기로 처리되고 있었던 것.
-
-### 4. 원본 request/response를 넘기니 됨
-
-`AccessLogFilter`에서 `filterChain.doFilter(requestWrapper, responseWrapper)` 대신 `filterChain.doFilter(request, response)`로 원본을 넘기니까 응답이 정상으로 나왔다. 래퍼가 범인 확정.
+`AccessLogFilter`에서 `filterChain.doFilter(requestWrapper, responseWrapper)` 대신 `filterChain.doFilter(request, response)`로 원본을 넘기니까 응답이 정상으로 나왔다. 래퍼가 범인 확정. 그리고 디버깅하다 보니 이 API만 **서블릿 비동기**로 처리되고 있었음 ㄷ
 
 ## 원인
 
@@ -186,9 +164,7 @@ protected void doFilterInternal(HttpServletRequest request, HttpServletResponse 
 |---|---|---|
 | 응답 헤더 | `200`, `Content-Length: 0` | `{}`(2바이트) 직렬화 문제 아님. 바디를 안 쓴 것 |
 | AccessLogFilter 후처리 | 래퍼 content size 0 | 필터 안쪽에서 아직 안 쓰였음 |
-| `writeInternal` | 브레이크포인트 걸림 | 컨버터까지는 옴 |
-| `generator.flush()` 직후 | 래퍼 버퍼에 JSON 있음, 중간에 `StandardServletAsyncWebRequest` | 직렬화 성공, 이 API만 비동기 |
-| 원본 request/response 전달 | 정상 응답 | 래퍼 + 비동기 디스패치 조합이 원인 |
+| 원본 request/response 전달 | 정상 응답, 이 API만 비동기 | 래퍼 + 비동기 디스패치 조합이 원인 |
 
 로깅 필터에서 `ContentCachingResponseWrapper` 쓸 거면 비동기 요청을 꼭 같이 생각해야 한다. 동기 API만 있을 땐 아무 문제 없다가 비동기 하나 끼는 순간 조용히 빈 응답이 나감. 에러 로그도 없어서 더 찾기 힘들었다;
 
