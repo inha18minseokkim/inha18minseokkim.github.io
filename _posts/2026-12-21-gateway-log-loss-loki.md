@@ -20,12 +20,16 @@ category:
 
 ## 1. 처음엔 AsyncAppender 기본값을 의심함
 
-거래 로그랑 접근 로그를 각각 `AsyncAppender`로 감싸서 콘솔에 찍고 있었고, 옵션은 하나도 안 줬다.
+로그는 로거 이름으로 갈라서 찍는다. `LogService` 로거는 거래 로그(`TRANSACTION_LOG`) appender로, `common.filter` 패키지 로거는 접근 로그(`ACCESS_LOG`) appender로 보내고, 둘 다 `AsyncAppender`로 감싸서 콘솔에 찍고 있었다. 옵션은 하나도 안 줬음.
 
 ```xml
-<appender name="ASYNC_TX" class="ch.qos.logback.classic.AsyncAppender">
-    <appender-ref ref="TX_LOG" />
+<appender name="ASYNC_TRANSACTION" class="ch.qos.logback.classic.AsyncAppender">
+    <appender-ref ref="TRANSACTION_LOG" />
 </appender>
+
+<logger name="com.example.app.stock.gateway.service.LogService" level="INFO" additivity="false">
+    <appender-ref ref="ASYNC_TRANSACTION" />
+</logger>
 ```
 
 기본값은 큐 크기 256이고, 큐 여유가 20% 밑으로 줄면 INFO 이하를 **조용히 버린다고 한다**([logback 문서](https://logback.qos.ch/manual/appenders.html#AsyncAppender)). 에러도 경고도 안 남는다. 로그는 INFO라서 정확히 버려지는 대상인데, DB 저장은 로거랑 상관없이 되니까 "DB엔 있는데 로그만 없음"이 딱 이 모양이다.
@@ -35,8 +39,12 @@ category:
 그래도 데브옵스 쪽은 바쁘니까 ~~물어봐도 한참 걸릴 것 같아서~~ 내가 할 수 있는 선에서 최대한 해보자는 생각으로 앱 쪽부터 손댔다. 큐를 키우고 버리는 기준을 껐다.
 
 ```xml
-<queueSize>2048</queueSize>
-<discardingThreshold>0</discardingThreshold>
+<!-- 기본값이면 큐 여유가 20% 아래로 줄 때 INFO를 조용히 버리므로 discardingThreshold를 0으로 둔다. -->
+<appender name="ASYNC_ACCESS" class="ch.qos.logback.classic.AsyncAppender">
+    <queueSize>2048</queueSize>
+    <discardingThreshold>0</discardingThreshold>
+    <appender-ref ref="ACCESS_LOG" />
+</appender>
 ```
 
 배포하고 보니 유실량이 확 줄긴 했다. ~~큐 키웠으니 끝났겠지~~ 싶었는데 완전히 없어지진 않았음.
@@ -61,7 +69,14 @@ category:
 
 ## 3. 그냥 ConsoleAppender 쓰면?
 
-큐가 문제면 큐를 없애면 된다. 거래 로그만 `AsyncAppender`를 빼고 콘솔 appender에 바로 연결했다. 큐가 없으니 드롭도, 종료 때 유실도 애초에 없다.
+큐가 문제면 큐를 없애면 된다. 거래 로그만 `AsyncAppender`를 빼고 콘솔 appender에 바로 연결했다. 큐가 없으니 드롭도, 종료 때 유실도 애초에 없다. 접근 로그는 위의 `ASYNC_ACCESS` 그대로 둠.
+
+```xml
+<!-- DB 적재 건수와 맞아야 해서 AsyncAppender를 거치지 않는다. 큐에 남은 로그는 종료할 때 유실된다. -->
+<logger name="com.example.app.stock.gateway.service.LogService" level="INFO" additivity="false">
+    <appender-ref ref="TRANSACTION_LOG" />
+</logger>
+```
 
 대신 호출한 스레드가 직접 stdout에 쓰니까 느려질 수밖에 없다. 얼마나인지 로컬에서 벤치를 돌렸다. 스레드 4개, 초당 800건, 8초, 8코어 윈도우 PC다.
 
@@ -82,16 +97,28 @@ category:
 그리고 혹시 몰라서 동기로 바꾸면서 로그에 찍는 body를 **앞 500자만** 자르기로 했다. 줄이 짧아지면 동기 쓰기 비용도 같이 줄고, DB에는 전체가 그대로 들어간다.
 
 ```java
+private static final String PAYLOAD_LOG_PROPERTY = "payload";
+private static final int PAYLOAD_LOG_MAX_LENGTH = 500;
+
+public Mono<TxLog> saveTransactionLog(JsonNode body, ServerWebExchange exchange) {
+    TxLog transactionLogEntry = /* 헤더·데이터에서 거래 로그 엔티티를 만든다 */;
+    String prefix = tracePrefix(traceInfo(exchange));
+    log.info("{}{}", prefix, toLogJson(transactionLogEntry));
+    return repository.save(transactionLogEntry);
+}
+
 // 로그에서만 자른다. DB에는 전체가 저장된다.
-private ObjectNode toLogJson(TxLog entry) {
-    ObjectNode json = objectMapper.convertValue(entry, ObjectNode.class);
-    String payload = json.path("payload").asText();
-    if (payload.length() > 500) {
-        json.put("payload", payload.substring(0, 500));
+private ObjectNode toLogJson(TxLog transactionLogEntry) {
+    ObjectNode logJson = objectMapper.convertValue(transactionLogEntry, ObjectNode.class);
+    String payload = logJson.path(PAYLOAD_LOG_PROPERTY).asText();
+    if (payload.length() > PAYLOAD_LOG_MAX_LENGTH) {
+        logJson.put(PAYLOAD_LOG_PROPERTY, payload.substring(0, PAYLOAD_LOG_MAX_LENGTH));
     }
-    return json;
+    return logJson;
 }
 ```
+
+로그를 먼저 찍고 DB에 넣는 순서다. 그래서 DB에 있는 건은 그 전에 `log.info`도 반드시 지나갔다.
 
 주의할 점이 하나 있다. 잘린 값이 JSON 문자열이면 로그 한 줄 전체는 정상인데 그 안에 담긴 JSON은 중간에서 끊긴다. 이걸 다시 파싱하는 쪽이 있으면 깨짐.
 
@@ -101,14 +128,34 @@ private ObjectNode toLogJson(TxLog entry) {
 
 | 로그 | 찍는 곳 | logType |
 |---|---|---|
-| 접근 로그 | `WebFilter` (들어올 때, 나갈 때) | `ACCESS_LOG` |
-| 거래 로그 | 다른 패키지의 `LogService` | `TRANSACTION_LOG` |
+| 접근 로그 | `common.filter` 패키지의 `LoggingWebFilter` (요청이 끝날 때 `doFinally`에서 한 줄) | `ACCESS_LOG` |
+| 거래 로그 | 다른 패키지의 `LogService` (요청 때 한 줄, 응답 때 한 줄) | `TRANSACTION_LOG` |
 
-같은 요청인데 **접근 로그에는 찍혀있고 거래 로그에는 없는** 건이 있었다. 요청 하나가 지나가는 순서는 이렇다.
+logType은 메시지 내용이 아니라 로거 이름으로 정해진다. logback에서 로거마다 appender를 따로 물리고, appender 패턴에 `logType=ACCESS_LOG`/`logType=TRANSACTION_LOG`를 박아두는 식.
+
+같은 요청인데 **접근 로그에는 찍혀있고 거래 로그에는 없는** 건이 있었다. 거래 로그는 라우트 설정에서 요청 body를 바꿀 때 한 번, 응답 body를 바꿀 때 한 번 찍는다.
+
+```java
+.route(STOCK_MEDIATION_ROUTE_ID, r -> r
+        .path(STOCK_SERVICE_ROUTE_PATH)
+        .filters(f -> f
+                .cacheRequestBody(JsonNode.class)
+                .filter(uriRewriteFilter)
+                .modifyRequestBody(JsonNode.class, JsonNode.class, MediaType.APPLICATION_JSON_VALUE,
+                        (exchange, body) -> getModifiedRequestBody(exchange, logService))           // 요청 거래 로그 + DB
+                .modifyResponseBody(JsonNode.class, JsonNode.class, MediaType.APPLICATION_JSON_VALUE,
+                        (exchange, body) -> getModifiedResponseBody(exchange, body, logService)))   // 응답 거래 로그 + DB
+        .uri(STOCK_MEDIATION_ROUTE_URI))
+```
+
+요청 하나가 지나가는 순서는 이렇다.
 
 ```
-요청 → WebFilter(접근 로그) → routeConfig → LogService(거래 로그)
-     → 외부 서비스 호출 → LogService(거래 로그) → WebFilter(접근 로그) → 응답
+요청 → LoggingWebFilter → 라우트 필터(cacheRequestBody → URI 변환)
+     → modifyRequestBody: LogService(요청 거래 로그 + DB)
+     → stock-mediation 호출
+     → modifyResponseBody: LogService(응답 거래 로그 + DB)
+     → LoggingWebFilter doFinally(접근 로그) → 응답
 ```
 
 이게 중간에 분기 없이 선형으로 다 지나갔고 응답도 정상으로 나갔다. 그러면 `LogService`에서 찍은 것도 당연히 있어야 하는데, 왜 `WebFilter`에서 찍은 건 있고 `LogService`에서 찍은 건 없지? 이 의문이었음.
@@ -127,13 +174,13 @@ private ObjectNode toLogJson(TxLog entry) {
 - Grafana에서 줄을 눈으로 세면 한 번에 보여주는 건수 제한(기본 1000줄이라고 한다)에 잘려서 트래픽 많은 시간대일수록 덜 보일 수 있음. 그래서 건수는 집계 쿼리로 세기로 함.
 
 ```
-sum(count_over_time({app="example-gateway"} |= "TX_LOG" [1m]))
+sum(count_over_time({app="stock-gateway"} |= "TRANSACTION_LOG" [1m]))
 ```
 
 - 그리고 SRE가 Loki 쪽 로그를 뒤져보니 **딱 그 유실이 몰린 시간대에** 이 에러가 떠 있었다.
 
 ```
-Per stream rate limit exceeded (limit: 3MB/sec) while attempting to ingest for stream app="example-gateway"
+Per stream rate limit exceeded (limit: 3MB/sec) while attempting to ingest for stream app="stock-gateway"
 ```
 
 스트림 하나당 수집 한도가 3MB/s(기본값이라고 한다)인데, 그걸 넘기면 Loki가 거절하고 수집기는 재시도하다가 포기하는 구조다. 파드 하나의 로그는 보통 스트림 하나로 들어간다고 한다. 접근 로그가 요청/응답 body를 통째로 한 줄에 넣고 있어서, 피크 시간대에 이 큰 줄들이 한도를 먼저 써버리는 것 같다. 같은 스트림에 있던 거래 로그도 같이 거절당하는 거고. (이 부분은 내 추측이고 아직 확인 못 함)
@@ -150,4 +197,4 @@ Per stream rate limit exceeded (limit: 3MB/sec) while attempting to ingest for s
 | 4 | 접근 로그는 있는데 거래 로그만 없음 | 같은 요청이 선형으로 다 지나갔는데 거래 로그만 빠짐 → 앱이 아니라 수집 쪽 의심 |
 | 5 | guid로 맞춰보니 특정 시간대에 몰림 | 그 시간대에 Loki 스트림당 수집 한도(3MB/s) 초과 에러, 버려지고 있었음 |
 
-SRE가 한도를 올려주기로 했다. 올린 뒤에 같은 시간대 건수를 다시 세봐야 하고, 접근 로그 body도 거래 로그처럼 자르는 건 아직 안 했다. 근데 마지막이 앱 문제가 아니었으면 appender는 왜 갈아엎었나 싶기도 한데.. 그래도 종료할 때 날아가는 건 진짜였으니까.
+SRE가 한도를 올려주기로 했다. 올린 뒤에 같은 시간대 건수를 다시 세봐야 하고, 한도를 먼저 써버리던 접근 로그도 요청/응답 body를 거래 로그처럼 앞 500자만 남기게 바꿨다. 근데 마지막이 앱 문제가 아니었으면 appender는 왜 갈아엎었나 싶기도 한데.. 그래도 종료할 때 날아가는 건 진짜였으니까.
