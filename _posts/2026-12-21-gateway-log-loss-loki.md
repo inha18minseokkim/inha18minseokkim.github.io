@@ -187,6 +187,40 @@ Per stream rate limit exceeded (limit: 3MB/sec) while attempting to ingest for s
 
 앱에서 아무리 안 버려도 Loki 앞에서 버려지고 있던 것 같음. 시간대에 몰린다는 단서랑도 맞아떨어진다.
 
+## 6. 회의에서 나온 얘기
+
+어제 SRE·데브옵스 쪽이랑 회의하면서 나온 얘기는 세 개였다.
+
+### 파드 로그를 grep하면 있을 것 같다
+
+지금 우리가 보고 있는 건 Loki에 들어간 로그지 파드 로그가 아니다. 파드 stdout에는 찍혀있는데 Loki까지 못 간 거라면 파드 로그를 직접 grep하면 나올 거라는 얘기. 근데 계정계 개발자들은 클라우드에 직접 접근을 못 해서 이건 그쪽에서 확인해줘야 한다.. 나오면 "앱은 찍었고 수집에서 빠졌다"가 확정된다.
+
+### Memcached 저장할 때 warn이 뜸
+
+Loki 쪽에 Memcached 저장 경고가 계속 뜨고 있다고 함. 근데 계속 발생 중이라 유실이랑은 관련 없을 수도 있다는 의견이었다. 찾아보니 나도 관련 없는 쪽이라고 봄.
+
+- Loki에서 Memcached는 **캐시**다. 청크를 오브젝트 스토리지에 쓰고 나서 캐시에도 넣는 구조라([Grafana 블로그](https://grafana.com/blog/2023/08/23/how-we-scaled-grafana-cloud-logs-memcached-cluster-to-50tb-and-improved-reliability)), 캐시에 못 넣으면 다음 조회 때 캐시를 못 타는 거지 수집한 로그가 사라지는 게 아니다
+- 커뮤니티에도 `failed to put to memcached ... SERVER_ERROR out of memory storing object` 같은 경고가 계속 뜨는데 동작에는 문제없고 성능 정도만 영향이 있는 것 같다는 얘기가 있다([Grafana 커뮤니티](https://community.grafana.com/t/server-error-out-of-memory-storing-object/136939)). 공식 문서에서 "유실 없음"이라고 딱 써둔 건 못 찾았다
+- 무엇보다 이 경고는 **계속** 뜨는데 유실은 **특정 시간대에만** 몰려있다. 시간대가 안 맞으니 원인으로 보기 어렵다
+- 다만 청크를 오브젝트 스토리지로 flush하는 것 자체가 실패하는 에러는 별개 문제라 그건 따로 봐야 한다고 함
+
+### Alloy의 리밋을 풀면 해결될 것 같다
+
+이건 조금 정리가 필요했다. 위에서 찾은 `Per stream rate limit exceeded`는 Alloy가 아니라 **Loki 쪽 한도**다.
+
+- Loki `limits_config`의 `per_stream_rate_limit`(기본 3MB/s)·`per_stream_rate_limit_burst`(기본 15MB)이고, 넘기면 Loki가 429로 거절한다고 한다([Loki 문서](https://grafana.com/docs/loki/latest/operations/request-validation-rate-limits/))
+- Alloy(`loki.write`)는 429를 받으면 재시도한다. 기본값이 최소 500ms ~ 최대 5분 backoff로 **10번**(`max_backoff_retries`)이고, 그래도 못 보내면 버린다. 버린 건수는 `loki_write_dropped_entries_total`, `loki_write_dropped_bytes_total` 메트릭으로 보인다([Alloy loki.write 문서](https://grafana.com/docs/alloy/latest/reference/components/loki/loki.write/))
+
+그래서 "Alloy 리밋을 푼다"는 건 실제로는 둘 중 하나다.
+
+| 어디서 | 뭘 바꾸나 | 효과 |
+|---|---|---|
+| Loki | `per_stream_rate_limit`·`burst` 올리기 | 거절 자체가 줄어든다. 문서는 5MB/20MB 넘게는 권하지 않는다고 함 |
+| Loki | 라벨을 더 붙여 스트림 쪼개기 (예: 로그 타입별) | 접근 로그가 한도를 다 써도 거래 로그 스트림은 따로라 같이 안 막힘 |
+| Alloy | `max_backoff_retries` 늘리기 (0이면 무한 재시도) | 버리기 전에 더 오래 버팀. 대신 밀린 게 메모리에 쌓인다 |
+
+피크 시간대에 한도를 계속 넘으면 재시도 10번도 금방 다 써버리니까, 근본적으로는 Loki 한도를 올리거나 스트림을 쪼개야 할 것 같다. 확인은 그 시간대의 `loki_write_dropped_entries_total`이 올라가 있는지 보면 바로 될 듯.
+
 ## 정리
 
 | 단계 | 의심한 것 | 결과 |
@@ -196,5 +230,6 @@ Per stream rate limit exceeded (limit: 3MB/sec) while attempting to ingest for s
 | 3 | 큐 자체를 없애기 | 동기 ConsoleAppender + body 500자로 변경 |
 | 4 | 접근 로그는 있는데 거래 로그만 없음 | 같은 요청이 선형으로 다 지나갔는데 거래 로그만 빠짐 → 앱이 아니라 수집 쪽 의심 |
 | 5 | guid로 맞춰보니 특정 시간대에 몰림 | 그 시간대에 Loki 스트림당 수집 한도(3MB/s) 초과 에러, 버려지고 있었음 |
+| 6 | 회의 — Memcached warn, Alloy 리밋 | Memcached는 캐시라 유실과 무관해 보임. 막는 건 Loki 한도고 Alloy는 재시도 10번 뒤 버림 |
 
-SRE가 한도를 올려주기로 했다. 올린 뒤에 같은 시간대 건수를 다시 세봐야 하고, 한도를 먼저 써버리던 접근 로그도 요청/응답 body를 거래 로그처럼 앞 500자만 남기게 바꿨다. 근데 마지막이 앱 문제가 아니었으면 appender는 왜 갈아엎었나 싶기도 한데.. 그래도 종료할 때 날아가는 건 진짜였으니까.
+SRE가 한도를 올려주기로 했다. 올린 뒤에 같은 시간대 건수를 다시 세봐야 하고(파드 로그 grep 결과랑 `loki_write_dropped_entries_total`도 같이), 한도를 먼저 써버리던 접근 로그도 요청/응답 body를 거래 로그처럼 앞 500자만 남기게 바꿨다. 근데 마지막이 앱 문제가 아니었으면 appender는 왜 갈아엎었나 싶기도 한데.. 그래도 종료할 때 날아가는 건 진짜였으니까.
